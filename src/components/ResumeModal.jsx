@@ -192,7 +192,7 @@ export default function ResumeModal({ isOpen, initialRoleId, onClose }) {
 
               {withPhoto && (
                 <img
-                  src="/images/sk-portrait.jpg"
+                  src="/images/sk-headshot.jpg"
                   alt="SK Portrait Preview"
                   className="h-16 w-16 rounded-full object-cover object-top border-2 border-[var(--accent-1)] shrink-0"
                 />

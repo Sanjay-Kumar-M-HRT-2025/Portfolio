@@ -52,6 +52,18 @@ const NAVARASA_FRAMES = [
     rasa: 'Raudra',
     meaning: 'Fierce Focus',
   },
+  {
+    id: 'karuna',
+    src: '/images/sk-karuna.jpg',
+    rasa: 'Karuna',
+    meaning: 'Compassion & Empathy',
+  },
+  {
+    id: 'bhayanaka',
+    src: '/images/sk-bhayanaka.jpg',
+    rasa: 'Bhayanaka',
+    meaning: 'Startled Apprehension',
+  },
 ];
 
 export default function HeroSection({
@@ -62,7 +74,7 @@ export default function HeroSection({
 }) {
   const [selectedRoleId, setSelectedRoleId] = useState(ROLE_RESUMES[0].id);
   const [portraitHovered, setPortraitHovered] = useState(false);
-  const [rasaIdx, setRasaIdx] = useState(-1); // -1 = coolers on eyes; 0..3 = glasses on head + Navarasa
+  const [rasaIdx, setRasaIdx] = useState(-1); // -1 = coolers on eyes; 0..N = glasses on head + Navarasa
 
   const activeRole = ROLE_RESUMES.find((r) => r.id === selectedRoleId) || ROLE_RESUMES[0];
 
@@ -95,9 +107,9 @@ export default function HeroSection({
     <section id="hero" className="relative pt-24 pb-6 sm:pt-28 sm:pb-10 lg:pt-32 lg:pb-12">
       <div className="fluid-shell relative z-10 space-y-6">
         {/* Main Full-Width Pastel Studio Bento Cockpit */}
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
+        <div className="flex flex-col lg:flex-row gap-5 lg:gap-6 items-stretch">
           {/* Left Panel */}
-          <SpotlightCard className="lg:col-span-7 p-6 sm:p-8 lg:p-10 flex flex-col justify-between pastel-surface-1">
+          <SpotlightCard className="lg:flex-1 min-w-0 p-6 sm:p-8 lg:p-10 flex flex-col justify-between pastel-surface-1">
             <div className="space-y-6">
               {/* Top Tag Bar */}
               <div className="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[var(--border-subtle)]">
@@ -273,25 +285,25 @@ export default function HeroSection({
             onMouseEnter={() => setPortraitHovered(true)}
             onMouseLeave={() => setPortraitHovered(false)}
             onClick={handleTouchPortrait}
-            className="lg:col-span-5 p-3 sm:p-4 flex flex-col justify-between pastel-surface-2 cursor-pointer group min-h-[420px] sm:min-h-[500px] lg:min-h-full"
+            className="w-full max-w-[420px] mx-auto lg:mx-0 lg:w-[410px] xl:w-[450px] 2xl:w-[485px] shrink-0 p-3 sm:p-4 pastel-surface-2 cursor-pointer group"
           >
-            <div className="relative rounded-2xl overflow-hidden bg-zinc-950 flex-1 min-h-[380px] sm:min-h-[460px] border border-[var(--border-subtle)]">
-              {/* Base Portrait (Coolers on Eyes) */}
+            <div className="relative rounded-2xl overflow-hidden bg-[#24292e] w-full aspect-[3/4] lg:aspect-auto lg:h-full border border-[var(--border-subtle)]">
+              {/* Base Portrait (Coolers on Eyes, Full-Body Head to Toes) */}
               <img
                 src="/images/sk-portrait.jpg"
-                alt="SK — Coolers Portrait"
-                className={`absolute inset-0 h-full w-full object-cover object-top transition-all duration-300 ${
+                alt="SK — Full-Body Coat Suit Portrait"
+                className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-300 ${
                   activeRasa ? 'opacity-0 scale-[1.01]' : 'opacity-100 scale-100'
                 }`}
               />
 
-              {/* Stacked Preloaded Navarasa Frames (Coolers Lifted to Head) */}
+              {/* Stacked Preloaded Navarasa Frames (Coolers Lifted to Head, Full-Body) */}
               {NAVARASA_FRAMES.map((frame, index) => (
                 <img
                   key={frame.id}
                   src={frame.src}
                   alt={`SK — ${frame.rasa} (${frame.meaning})`}
-                  className={`absolute inset-0 h-full w-full object-cover object-top transition-all duration-300 ${
+                  className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-300 ${
                     rasaIdx === index ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.01]'
                   }`}
                 />
@@ -309,7 +321,7 @@ export default function HeroSection({
               </div>
 
               {/* Bottom Gradient Info & Navarasa Dots */}
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-zinc-950 via-zinc-950/65 to-transparent p-4 sm:p-5 z-10">
+              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/50 to-transparent pt-8 pb-3.5 px-4 sm:px-5 z-10">
                 <div className="flex items-end justify-between gap-3">
                   <div>
                     <p className="font-display text-xl sm:text-2xl font-extrabold text-white">SK</p>
