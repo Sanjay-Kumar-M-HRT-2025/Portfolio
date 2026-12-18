@@ -53,6 +53,12 @@ const NAVARASA_FRAMES = [
     meaning: 'Fierce Focus',
   },
   {
+    id: 'shringara',
+    src: '/images/sk-shringara.jpg',
+    rasa: 'Shringara',
+    meaning: 'Charm & Grace',
+  },
+  {
     id: 'karuna',
     src: '/images/sk-karuna.jpg',
     rasa: 'Karuna',
@@ -63,6 +69,18 @@ const NAVARASA_FRAMES = [
     src: '/images/sk-bhayanaka.jpg',
     rasa: 'Bhayanaka',
     meaning: 'Startled Apprehension',
+  },
+  {
+    id: 'bibhatsa',
+    src: '/images/sk-bibhatsa.jpg',
+    rasa: 'Bibhatsa',
+    meaning: 'Disgust & Aversion',
+  },
+  {
+    id: 'shanta',
+    src: '/images/sk-shanta.jpg',
+    rasa: 'Shanta',
+    meaning: 'Peace & Serenity',
   },
 ];
 
@@ -333,12 +351,12 @@ export default function HeroSection({
                   </div>
 
                   {/* Emotion Indicator Dots */}
-                  <div className="flex items-center gap-1.5 pb-1">
+                  <div className="flex items-center gap-1 sm:gap-1.5 pb-1 shrink-0">
                     {NAVARASA_FRAMES.map((f, i) => (
                       <span
                         key={f.id}
                         className={`h-2 rounded-full transition-all duration-300 ${
-                          rasaIdx === i ? 'w-6 bg-amber-300' : 'w-2 bg-white/40'
+                          rasaIdx === i ? 'w-5 bg-amber-300' : 'w-2 bg-white/40'
                         }`}
                       />
                     ))}
