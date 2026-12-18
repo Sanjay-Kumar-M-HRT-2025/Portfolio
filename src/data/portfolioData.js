@@ -10,6 +10,8 @@ export const PERSONAL_DETAILS = {
   linkedinLabel: 'linkedin.com/in/sanjay-kumar-m-092169227',
   github: 'https://github.com/Sanjay-Kumar-M',
   githubLabel: 'github.com/Sanjay-Kumar-M',
+  portfolio: 'https://sanjay-kumar-m-portfolio.netlify.app/',
+  portfolioLabel: 'sanjay-kumar-m-portfolio.netlify.app',
   languages: [
     { name: 'Tamil', proficiency: 'Speak, Read & Write' },
     { name: 'English', proficiency: 'Speak, Read & Write' },
@@ -30,8 +32,6 @@ export const ROLE_RESUMES = [
     role: 'Software Engineer',
     badge: 'Generalist • Production Proven',
     tagline: 'End-to-end engineering across multi-repo enterprise apps, CRM workflows & MERN systems',
-    atsPdfUrl: '/resumes/SK-Software-Engineer-ATS.pdf',
-    photoPdfUrl: '/resumes/SK-Software-Engineer-Photo.pdf',
     summary:
       'Software Engineer with hands-on production experience building scalable, responsive web applications across multi-repository enterprise platforms and CRM systems. Skilled in React.js, JavaScript, Node.js, Express, and MongoDB, with strong ownership of end-to-end frontend architecture, interactive UI workflows, multi-theme design systems, and REST API integration. MCA graduate committed to clean, maintainable code and intuitive user experiences.',
     topSkills: [
@@ -55,8 +55,6 @@ export const ROLE_RESUMES = [
     role: 'Frontend Engineer',
     badge: 'Architecture & Design Systems',
     tagline: 'Interactive canvas editors, multi-theme UI systems & multi-repo React architecture',
-    atsPdfUrl: '/resumes/SK-Frontend-Engineer-ATS.pdf',
-    photoPdfUrl: '/resumes/SK-Frontend-Engineer-Photo.pdf',
     summary:
       'Frontend Engineer with production ownership across multi-repository enterprise platforms and stakeholder-approved CRM applications. Specializes in React.js, Vite, JavaScript (ES6+), interactive canvas & image manipulation, side-by-side data comparison views, and Light/Dark/System multi-theme design systems built for clean UX across desktop and tablet viewports.',
     topSkills: [
@@ -80,8 +78,6 @@ export const ROLE_RESUMES = [
     role: 'Frontend Developer',
     badge: 'UI Workflows & Responsive Web',
     tagline: 'Crafting clean, responsive screens from rapid interactive prototypes to production',
-    atsPdfUrl: '/resumes/SK-Frontend-Developer-ATS.pdf',
-    photoPdfUrl: '/resumes/SK-Frontend-Developer-Photo.pdf',
     summary:
       'Frontend Developer experienced in translating prototypes and business requirements into responsive, intuitive production interfaces using React.js, JavaScript (ES6+), HTML5, CSS3, and Bootstrap. Proven track record shipping enterprise modules, interactive image/data tools, and CRM lead-management screens with clean, maintainable component code.',
     topSkills: [
@@ -105,8 +101,6 @@ export const ROLE_RESUMES = [
     role: 'Fullstack Developer',
     badge: 'MERN Stack & REST APIs',
     tagline: 'Connecting polished React interfaces with Node.js, Express, JWT & MongoDB backends',
-    atsPdfUrl: '/resumes/SK-Fullstack-Developer-ATS.pdf',
-    photoPdfUrl: '/resumes/SK-Fullstack-Developer-Photo.pdf',
     summary:
       'Fullstack Developer with production React.js experience and hands-on MERN stack delivery across enterprise reporting, payroll management, and cross-platform service tracking apps. Proficient in React.js, Node.js, Express.js, MongoDB, SQL, RESTful APIs, CRUD operations, and JWT authentication, backed by an MCA degree (85.77%).',
     topSkills: [
@@ -130,8 +124,6 @@ export const ROLE_RESUMES = [
     role: 'React Developer',
     badge: 'React.js • Vite • Component Systems',
     tagline: 'Modular React.js & Vite applications, interactive canvas UIs & multi-repo ownership',
-    atsPdfUrl: '/resumes/SK-React-Developer-ATS.pdf',
-    photoPdfUrl: '/resumes/SK-React-Developer-Photo.pdf',
     summary:
       'React Developer with production ownership of four interconnected React repositories at Hyperready Technology and full-stack MERN projects. Experienced in Vite, modular component architecture, third-party package integration, interactive canvas/image manipulation, API-driven data tables, and responsive multi-theme styling.',
     topSkills: [
@@ -155,8 +147,6 @@ export const ROLE_RESUMES = [
     role: 'Junior Software Developer',
     badge: 'MCA (85.77%) • Fast-Ramp Engineer',
     tagline: 'Strong CS fundamentals, production enterprise delivery & rapid prototype-to-ship velocity',
-    atsPdfUrl: '/resumes/SK-Junior-Software-Developer-ATS.pdf',
-    photoPdfUrl: '/resumes/SK-Junior-Software-Developer-Photo.pdf',
     summary:
       'MCA graduate (85.77%) and Junior Software Developer with real production experience at Hyperready Technology building multi-repository enterprise software and CRM platforms. Solid foundation across React.js, JavaScript, Node.js, Express, MongoDB, Python, and Django, with a proven ability to prototype rapidly and deliver clean production code.',
     topSkills: [

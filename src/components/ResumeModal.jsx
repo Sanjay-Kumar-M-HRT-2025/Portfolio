@@ -9,11 +9,17 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { PERSONAL_DETAILS, ROLE_RESUMES } from '../data/portfolioData';
+import { EDUCATION, PERSONAL_DETAILS, ROLE_RESUMES } from '../data/portfolioData';
+import {
+  downloadResumePdf,
+  getResumeFileName,
+  previewResumePdf,
+} from '../utils/generateResumePdf';
 
 export default function ResumeModal({ isOpen, initialRoleId, onClose }) {
   const [selectedRoleId, setSelectedRoleId] = useState(initialRoleId || ROLE_RESUMES[0].id);
   const [withPhoto, setWithPhoto] = useState(false);
+  const [generatingAction, setGeneratingAction] = useState(null);
 
   useEffect(() => {
     if (initialRoleId) {
@@ -33,10 +39,28 @@ export default function ResumeModal({ isOpen, initialRoleId, onClose }) {
   if (!isOpen) return null;
 
   const activeRole = ROLE_RESUMES.find((r) => r.id === selectedRoleId) || ROLE_RESUMES[0];
-  const pdfHref = withPhoto ? activeRole.photoPdfUrl : activeRole.atsPdfUrl;
-  const downloadFileName = `SK-${activeRole.role.replace(/\s+/g, '-')}-Resume${
-    withPhoto ? '-Photo' : '-ATS'
-  }.pdf`;
+  const downloadFileName = getResumeFileName(activeRole, withPhoto);
+  const educationSummary = EDUCATION.slice(0, 2)
+    .map((e) => `${e.degree.match(/\(([^)]+)\)/)?.[1] || e.degree}: ${e.score}`)
+    .join(' • ');
+
+  const handleDownloadPdf = async () => {
+    setGeneratingAction('download');
+    try {
+      await downloadResumePdf(activeRole, withPhoto);
+    } finally {
+      setGeneratingAction(null);
+    }
+  };
+
+  const handlePreviewPdf = async () => {
+    setGeneratingAction('preview');
+    try {
+      await previewResumePdf(activeRole, withPhoto);
+    } finally {
+      setGeneratingAction(null);
+    }
+  };
 
   return (
     <div
@@ -145,25 +169,34 @@ export default function ResumeModal({ isOpen, initialRoleId, onClose }) {
               </div>
             </div>
 
-            {/* Download & Preview Actions */}
+            {/* Download & Preview Actions (Generated Live from portfolioData.js) */}
             <div className="flex flex-col sm:flex-row lg:flex-col gap-2.5 pt-1">
-              <a
-                href={pdfHref}
-                download={downloadFileName}
-                className="gradient-border-btn flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm"
+              <button
+                type="button"
+                onClick={handleDownloadPdf}
+                disabled={Boolean(generatingAction)}
+                className="gradient-border-btn flex items-center justify-center gap-2 rounded-xl px-5 py-3 text-sm disabled:opacity-60"
               >
                 <Download className="h-4 w-4" />
-                <span>Download {activeRole.role} PDF</span>
-              </a>
-              <a
-                href={pdfHref}
-                target="_blank"
-                rel="noreferrer"
-                className="flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold bg-[var(--bg-muted)] border border-[var(--border-subtle)] hover:border-[var(--accent-1)] transition-colors"
+                <span>
+                  {generatingAction === 'download'
+                    ? 'Generating PDF...'
+                    : `Download ${activeRole.role} PDF`}
+                </span>
+              </button>
+              <button
+                type="button"
+                onClick={handlePreviewPdf}
+                disabled={Boolean(generatingAction)}
+                className="flex items-center justify-center gap-2 rounded-xl px-5 py-2.5 text-xs font-semibold bg-[var(--bg-muted)] border border-[var(--border-subtle)] hover:border-[var(--accent-1)] transition-colors disabled:opacity-60"
               >
                 <ExternalLink className="h-3.5 w-3.5" />
-                <span>Preview Full PDF in New Tab</span>
-              </a>
+                <span>
+                  {generatingAction === 'preview'
+                    ? 'Opening Preview...'
+                    : 'Preview Full PDF in New Tab'}
+                </span>
+              </button>
             </div>
           </div>
 
@@ -178,15 +211,23 @@ export default function ResumeModal({ isOpen, initialRoleId, onClose }) {
                   </span>
                 </div>
                 <h3 className="font-display text-2xl font-extrabold mt-1">
-                  SK{' '}
-                  <span className="text-xs font-normal font-mono text-[var(--text-muted)]">
-                    (Personal Details: {PERSONAL_DETAILS.fullName})
-                  </span>
+                  {PERSONAL_DETAILS.fullName}
                 </h3>
                 <p className="text-sm font-bold text-[var(--accent-2)]">{activeRole.role}</p>
                 <p className="text-xs text-[var(--text-muted)] mt-1">
                   {PERSONAL_DETAILS.phone} • {PERSONAL_DETAILS.email} •{' '}
                   {PERSONAL_DETAILS.shortLocation}
+                </p>
+                <p className="text-xs mt-1 font-medium text-[var(--accent-2)]">
+                  Portfolio Link:{' '}
+                  <a
+                    href={PERSONAL_DETAILS.portfolio}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="underline hover:opacity-80"
+                  >
+                    {PERSONAL_DETAILS.portfolioLabel}
+                  </a>
                 </p>
               </div>
 
@@ -242,7 +283,7 @@ export default function ResumeModal({ isOpen, initialRoleId, onClose }) {
             </div>
 
             <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)]">
-              <span>MCA: 85.77% • BCA: 80.88%</span>
+              <span>{educationSummary}</span>
               <span>File: {downloadFileName}</span>
             </div>
           </div>
