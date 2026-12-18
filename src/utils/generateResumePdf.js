@@ -1,4 +1,3 @@
-import { jsPDF } from 'jspdf';
 import {
   CERTIFICATIONS,
   EDUCATION,
@@ -7,7 +6,7 @@ import {
   PROJECTS,
   ROLE_RESUMES,
   SKILL_CATEGORIES,
-} from '../data/portfolioData';
+} from '../data/portfolioData.js';
 
 const COLORS = {
   ink: [15, 23, 42],
@@ -93,6 +92,7 @@ export function getResumeFileName(roleObj, withPhoto) {
  * portfolioData.js entries so any future data edits reflect immediately.
  */
 export async function buildResumePdf(roleObj, withPhoto = false) {
+  const { jsPDF } = await import('jspdf');
   const activeRole = roleObj || ROLE_RESUMES[0];
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
@@ -355,13 +355,11 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
   drawSectionHeading('Education');
   EDUCATION.forEach((edu) => {
     const leftText = cleanText(`${edu.degree} — ${edu.institution} (${edu.score})`);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.9);
-    const leftLines = doc.splitTextToSize(leftText, contentW - 32);
-    ensureSpace(leftLines.length * lineH + 1.5);
-
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8.9);
+    const leftLines = doc.splitTextToSize(leftText, contentW - 36);
+    ensureSpace(leftLines.length * lineH + 1.5);
+
     doc.setTextColor(...COLORS.ink);
     leftLines.forEach((line, idx) => {
       doc.text(line, marginX, y + idx * lineH);
