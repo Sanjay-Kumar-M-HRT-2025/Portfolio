@@ -90,14 +90,14 @@ async function loadCircularPhotoDataUrl(src) {
   });
 }
 
-export function getResumeFileName(roleObj, withPhoto) {
+export function getResumeFileName(roleObj) {
   const safeName = cleanText(PERSONAL_DETAILS.fullName || 'Resume')
     .trim()
-    .replace(/\s+/g, '-');
+    .replace(/\s+/g, '_');
   const safeRole = cleanText(roleObj?.role || 'Profile')
     .trim()
-    .replace(/\s+/g, '-');
-  return `${safeName}-${safeRole}-Resume-${withPhoto ? 'Photo' : 'ATS'}.pdf`;
+    .replace(/\s+/g, '_');
+  return `${safeName}_${safeRole}.pdf`;
 }
 
 /**

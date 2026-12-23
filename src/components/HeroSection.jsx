@@ -27,58 +27,64 @@ const MARQUEE_ITEMS = [
   'Goldis Enterprise',
 ];
 
-const NAVARASA_FRAMES = [
+const STICKER_CAROUSEL = [
+  {
+    id: 'main',
+    src: '/images/stickers/sk-main.png',
+    rasa: null,
+    meaning: null,
+  },
   {
     id: 'veera',
-    src: '/images/sk-veera.jpg',
+    src: '/images/stickers/sk-veera.png',
     rasa: 'Veera',
     meaning: 'Heroic Confidence',
   },
   {
     id: 'hasya',
-    src: '/images/sk-hasya.jpg',
+    src: '/images/stickers/sk-hasya.png',
     rasa: 'Hasya',
     meaning: 'Pure Joy',
   },
   {
     id: 'adbhuta',
-    src: '/images/sk-adbhuta.jpg',
+    src: '/images/stickers/sk-adbhuta.png',
     rasa: 'Adbhuta',
     meaning: 'Wonder & Surprise',
   },
   {
-    id: 'raudra',
-    src: '/images/sk-raudra.jpg',
-    rasa: 'Raudra',
-    meaning: 'Fierce Focus',
+    id: 'krodha',
+    src: '/images/stickers/sk-krodha.png',
+    rasa: 'Krodha',
+    meaning: 'Fierce Fury',
   },
   {
     id: 'shringara',
-    src: '/images/sk-shringara.jpg',
+    src: '/images/stickers/sk-shringara.png',
     rasa: 'Shringara',
     meaning: 'Charm & Grace',
   },
   {
     id: 'karuna',
-    src: '/images/sk-karuna.jpg',
+    src: '/images/stickers/sk-karuna.png',
     rasa: 'Karuna',
     meaning: 'Compassion & Empathy',
   },
   {
     id: 'bhayanaka',
-    src: '/images/sk-bhayanaka.jpg',
+    src: '/images/stickers/sk-bhayanaka.png',
     rasa: 'Bhayanaka',
-    meaning: 'Startled Apprehension',
+    meaning: 'Startled Fear',
   },
   {
     id: 'bibhatsa',
-    src: '/images/sk-bibhatsa.jpg',
+    src: '/images/stickers/sk-bibhatsa.png',
     rasa: 'Bibhatsa',
     meaning: 'Disgust & Aversion',
   },
   {
     id: 'shanta',
-    src: '/images/sk-shanta.jpg',
+    src: '/images/stickers/sk-shanta.png',
     rasa: 'Shanta',
     meaning: 'Peace & Serenity',
   },
@@ -92,34 +98,41 @@ export default function HeroSection({
 }) {
   const [selectedRoleId, setSelectedRoleId] = useState(ROLE_RESUMES[0].id);
   const [portraitHovered, setPortraitHovered] = useState(false);
-  const [rasaIdx, setRasaIdx] = useState(-1); // -1 = coolers on eyes; 0..N = glasses on head + Navarasa
+  const [carouselIdx, setCarouselIdx] = useState(0); // 0 = Main Resume_Profile sticker; 1..9 = Navarasa emotions
 
   const activeRole = ROLE_RESUMES.find((r) => r.id === selectedRoleId) || ROLE_RESUMES[0];
 
   useEffect(() => {
     if (!portraitHovered) {
-      setRasaIdx(-1);
+      setCarouselIdx(0);
       return;
     }
 
-    // Step 1: Lift coolers to head immediately on hover (Veera), then cycle Navarasa expressions
-    setRasaIdx(0);
-    const interval = setInterval(() => {
-      setRasaIdx((prev) => (prev + 1) % NAVARASA_FRAMES.length);
-    }, 1250);
+    // Advance immediately into the first Navarasa emotion, then step every 2 seconds
+    const initialKick = setTimeout(() => {
+      setCarouselIdx((prev) => (prev === 0 ? 1 : (prev + 1) % STICKER_CAROUSEL.length));
+    }, 350);
 
-    return () => clearInterval(interval);
+    const interval = setInterval(() => {
+      setCarouselIdx((prev) => (prev + 1) % STICKER_CAROUSEL.length);
+    }, 2000);
+
+    return () => {
+      clearTimeout(initialKick);
+      clearInterval(interval);
+    };
   }, [portraitHovered]);
 
   const handleTouchPortrait = () => {
     if (!portraitHovered) {
       setPortraitHovered(true);
     } else {
-      setRasaIdx((prev) => (prev + 1) % NAVARASA_FRAMES.length);
+      setCarouselIdx((prev) => (prev + 1) % STICKER_CAROUSEL.length);
     }
   };
 
-  const activeRasa = rasaIdx >= 0 ? NAVARASA_FRAMES[rasaIdx] : null;
+  const activeFrame = STICKER_CAROUSEL[carouselIdx] || STICKER_CAROUSEL[0];
+  const activeRasa = activeFrame.rasa ? activeFrame : null;
 
   return (
     <section id="hero" className="relative pt-24 pb-6 sm:pt-28 sm:pb-10 lg:pt-32 lg:pb-12">
@@ -298,65 +311,121 @@ export default function HeroSection({
             </div>
           </SpotlightCard>
 
-          {/* Right Full-Size Interactive Navarasa Portrait Showcase */}
+          {/* Right Sticker-Cutout Depth Carousel (Main + 9 Navarasa Emotions) */}
           <SpotlightCard
             onMouseEnter={() => setPortraitHovered(true)}
             onMouseLeave={() => setPortraitHovered(false)}
             onClick={handleTouchPortrait}
             className="w-full max-w-[420px] mx-auto lg:mx-0 lg:w-[410px] xl:w-[450px] 2xl:w-[485px] shrink-0 p-3 sm:p-4 pastel-surface-2 cursor-pointer group"
           >
-            <div className="relative rounded-2xl overflow-hidden bg-[#24292e] w-full aspect-[3/4] lg:aspect-auto lg:h-full border border-[var(--border-subtle)]">
-              {/* Base Portrait (Coolers on Eyes, Full-Body Head to Toes) */}
-              <img
-                src="/images/sk-portrait.jpg"
-                alt="SK — Full-Body Coat Suit Portrait"
-                className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-300 ${
-                  activeRasa ? 'opacity-0 scale-[1.01]' : 'opacity-100 scale-100'
-                }`}
+            <div className="relative rounded-2xl overflow-hidden bg-gradient-to-b from-[var(--pastel-1)]/85 via-[var(--pastel-4)]/60 to-slate-200/80 dark:from-zinc-900/95 dark:via-zinc-800/85 dark:to-zinc-950/95 w-full aspect-[3/4] lg:aspect-auto lg:h-full border border-[var(--border-subtle)] select-none">
+              {/* Soft Studio Radial Backlight */}
+              <div
+                aria-hidden="true"
+                className="pointer-events-none absolute inset-0 bg-[radial-gradient(circle_at_50%_46%,rgba(255,255,255,0.65),transparent_68%)] dark:bg-[radial-gradient(circle_at_50%_46%,rgba(255,255,255,0.12),transparent_68%)]"
               />
 
-              {/* Stacked Preloaded Navarasa Frames (Coolers Lifted to Head, Full-Body) */}
-              {NAVARASA_FRAMES.map((frame, index) => (
-                <img
-                  key={frame.id}
-                  src={frame.src}
-                  alt={`SK — ${frame.rasa} (${frame.meaning})`}
-                  className={`absolute inset-0 h-full w-full object-cover object-center transition-all duration-300 ${
-                    rasaIdx === index ? 'opacity-100 scale-100' : 'opacity-0 scale-[1.01]'
-                  }`}
-                />
-              ))}
+              {/* 3-Layer Depth Sticker Stage */}
+              <div className="relative h-full w-full flex items-end justify-center pt-12 pb-14 px-4 overflow-hidden">
+                {STICKER_CAROUSEL.map((frame, index) => {
+                  const diff = index - carouselIdx;
+                  const isActive = diff === 0;
+                  const isPrev = diff === -1;
+                  const isNext = diff === 1;
+
+                  let transform = `translateX(${diff < 0 ? '-52%' : '52%'}) scale(0.72)`;
+                  let opacity = 0;
+                  let zIndex = 5;
+                  let filter = 'blur(10px) brightness(1.6)';
+
+                  if (isActive) {
+                    transform = 'translateX(0%) scale(1)';
+                    opacity = 1;
+                    zIndex = 30;
+                    filter = 'drop-shadow(0 18px 28px rgba(15, 23, 42, 0.25))';
+                  } else if (isPrev) {
+                    transform = 'translateX(-30%) scale(0.84) rotate(-3deg)';
+                    opacity = 0.68;
+                    zIndex = 15;
+                    filter =
+                      'blur(5px) brightness(1.55) contrast(0.7) saturate(0.25) drop-shadow(0 0 18px rgba(255, 255, 255, 0.95))';
+                  } else if (isNext) {
+                    transform = 'translateX(30%) scale(0.84) rotate(3deg)';
+                    opacity = 0.68;
+                    zIndex = 15;
+                    filter =
+                      'blur(5px) brightness(1.55) contrast(0.7) saturate(0.25) drop-shadow(0 0 18px rgba(255, 255, 255, 0.95))';
+                  }
+
+                  return (
+                    <div
+                      key={frame.id}
+                      aria-hidden={!isActive}
+                      className="absolute inset-x-0 bottom-12 top-12 flex items-end justify-center pointer-events-none"
+                      style={{
+                        transform,
+                        opacity,
+                        zIndex,
+                        filter,
+                        transition:
+                          'transform 700ms cubic-bezier(0.22, 1, 0.36, 1), opacity 620ms ease, filter 700ms ease',
+                      }}
+                    >
+                      <img
+                        src={frame.src}
+                        alt={
+                          frame.rasa
+                            ? `SK — ${frame.rasa} (${frame.meaning})`
+                            : 'SK — Main Studio Portrait'
+                        }
+                        draggable={false}
+                        className="max-h-full max-w-full w-auto h-auto object-contain object-bottom"
+                      />
+                    </div>
+                  );
+                })}
+              </div>
 
               {/* Top Overlay Status Pill */}
-              <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 z-10">
-                <span className="rounded-xl px-3 py-1.5 text-[11px] font-mono font-bold bg-[var(--ink-dark)]/90 text-[var(--ink-on-dark)] border border-white/15">
+              <div className="absolute top-3.5 left-3.5 right-3.5 flex items-center justify-between gap-2 z-40">
+                <span className="rounded-xl px-3 py-1.5 text-[11px] font-mono font-bold bg-[var(--ink-dark)]/90 text-[var(--ink-on-dark)] border border-white/15 shadow-sm">
                   {activeRasa ? `NAVARASA · ${activeRasa.rasa.toUpperCase()}` : 'SK · STUDIO'}
                 </span>
 
-                <span className="rounded-xl px-2.5 py-1 text-[10px] font-mono font-semibold bg-white/90 text-zinc-900 shadow-sm">
-                  {activeRasa ? 'Glasses Up · Live' : 'Hover for Navarasa'}
+                <span className="rounded-xl px-2.5 py-1 text-[10px] font-mono font-semibold bg-white/90 text-zinc-900 shadow-sm border border-black/5">
+                  {activeRasa ? `${carouselIdx} / 9 · Navarasa` : 'Hover for Navarasa'}
                 </span>
               </div>
 
-              {/* Bottom Gradient Info & Navarasa Dots */}
-              <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-zinc-950/90 via-zinc-950/50 to-transparent pt-8 pb-3.5 px-4 sm:px-5 z-10">
-                <div className="flex items-end justify-between gap-3">
-                  <div>
-                    <p className="font-display text-xl sm:text-2xl font-extrabold text-white">SK</p>
-                    <p className="text-xs sm:text-sm text-zinc-200 font-medium">
+              {/* Compact Floating Bottom Info Pill & Carousel Dots */}
+              <div className="absolute inset-x-3 bottom-3 rounded-xl bg-white/88 dark:bg-zinc-900/88 backdrop-blur-md border border-[var(--border-subtle)] px-3.5 py-2.5 shadow-sm z-40">
+                <div className="flex items-center justify-between gap-2">
+                  <div className="min-w-0">
+                    <p className="font-display text-sm sm:text-base font-extrabold text-[var(--text-primary)] leading-tight">
+                      {activeRasa ? activeRasa.rasa : 'SK'}
+                    </p>
+                    <p className="text-[11px] sm:text-xs text-[var(--text-secondary)] font-medium truncate">
                       {activeRasa
-                        ? `${activeRasa.rasa} — ${activeRasa.meaning}`
-                        : `${activeRole.role} · Coolers Mode`}
+                        ? activeRasa.meaning
+                        : `${activeRole.role} · Main Profile`}
                     </p>
                   </div>
 
                   {/* Emotion Indicator Dots */}
-                  <div className="flex items-center gap-1 sm:gap-1.5 pb-1 shrink-0">
-                    {NAVARASA_FRAMES.map((f, i) => (
-                      <span
+                  <div className="flex items-center gap-1 pb-0.5 shrink-0">
+                    {STICKER_CAROUSEL.map((f, i) => (
+                      <button
                         key={f.id}
-                        className={`h-2 rounded-full transition-all duration-300 ${
-                          rasaIdx === i ? 'w-5 bg-amber-300' : 'w-2 bg-white/40'
+                        type="button"
+                        aria-label={f.rasa ? `Show ${f.rasa}` : 'Show main portrait'}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setCarouselIdx(i);
+                        }}
+                        className={`h-1.5 rounded-full transition-all duration-300 ${
+                          carouselIdx === i
+                            ? 'w-4 bg-[var(--ink-dark)]'
+                            : 'w-1.5 bg-[var(--ink-dark)]/25 hover:bg-[var(--ink-dark)]/50'
                         }`}
                       />
                     ))}
