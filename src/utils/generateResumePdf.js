@@ -141,6 +141,42 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
     y += lines.length * lineH + 1.2;
   };
 
+  const drawTechStack = (items, indentMm = 0) => {
+    if (!Array.isArray(items) || items.length === 0) return;
+    const label = 'Tech Stack: ';
+    const startX = marginX + indentMm;
+    const availW = contentW - indentMm;
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    const labelW = doc.getTextWidth(label);
+    const stackText = cleanText(items.join(', '));
+
+    doc.setFont('helvetica', 'normal');
+    const firstLineMaxW = Math.max(20, availW - labelW);
+    const firstSplit = doc.splitTextToSize(stackText, firstLineMaxW);
+    const firstLine = firstSplit[0] || '';
+    const remainder = stackText.slice(firstLine.length).trimStart();
+    const extraLines = remainder ? doc.splitTextToSize(remainder, availW) : [];
+    const totalLines = 1 + extraLines.length;
+
+    ensureSpace(totalLines * 3.9 + 1.5);
+
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.5);
+    doc.setTextColor(...COLORS.ink);
+    doc.text(label, startX, y);
+
+    doc.setFont('helvetica', 'normal');
+    doc.setTextColor(...COLORS.teal);
+    doc.text(firstLine, startX + labelW, y);
+
+    extraLines.forEach((line, idx) => {
+      doc.text(line, startX, y + (idx + 1) * 3.9);
+    });
+
+    y += totalLines * 3.9 + 1.8;
+  };
+
   // --- HEADER ---
   const photoSize = 21;
   const headerTextW = withPhoto ? contentW - photoSize - 6 : contentW;
@@ -252,6 +288,7 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
       product.id === 'goldis' && Array.isArray(activeRole.goldisHighlights)
         ? activeRole.goldisHighlights
         : product.highlights || [];
+    const stackItems = product.techStack || product.tags || [];
 
     ensureSpace(12);
     doc.setFont('helvetica', 'bold');
@@ -265,7 +302,8 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
     y += 4.5;
 
     bullets.forEach((item) => drawBullet(item));
-    y += 1;
+    drawTechStack(stackItems, 4.2);
+    y += 1.2;
   });
 
   // --- TECHNICAL SKILLS ---
@@ -325,11 +363,9 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
   PROJECTS.forEach((proj) => {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.9);
-    const descText = cleanText(
-      `${proj.shortDesc}${proj.techStack?.length ? ` [${proj.techStack.join(', ')}]` : ''}`
-    );
+    const descText = cleanText(proj.shortDesc);
     const descLines = doc.splitTextToSize(descText, contentW);
-    ensureSpace(5 + descLines.length * lineH + 2);
+    ensureSpace(5 + descLines.length * lineH + 5);
 
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(9.2);
@@ -348,30 +384,74 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
       doc.text(line, marginX, y);
       y += lineH;
     });
-    y += 1.5;
+    drawTechStack(proj.techStack || []);
+    y += 1.2;
   });
 
   // --- EDUCATION ---
   drawSectionHeading('Education');
-  EDUCATION.forEach((edu) => {
-    const leftText = cleanText(`${edu.degree} — ${edu.institution} (${edu.score})`);
+  EDUCATION.forEach((edu, idx) => {
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.9);
-    const leftLines = doc.splitTextToSize(leftText, contentW - 36);
-    ensureSpace(leftLines.length * lineH + 1.5);
-
-    doc.setTextColor(...COLORS.ink);
-    leftLines.forEach((line, idx) => {
-      doc.text(line, marginX, y + idx * lineH);
-    });
-
+    doc.setFontSize(9.2);
+    const degreeLines = doc.splitTextToSize(cleanText(edu.degree), contentW - 34);
+    const instText = cleanText(edu.institution);
+    const scoreText = cleanText(`Score: ${edu.score}`);
     doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.8);
+    const metaLines = doc.splitTextToSize(`${instText}  •  ${scoreText}`, contentW);
+
+    ensureSpace(degreeLines.length * 4.2 + metaLines.length * 4 + 3);
+
+    // Line 1: Degree + Period
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(9.2);
+    doc.setTextColor(...COLORS.ink);
+    degreeLines.forEach((line, i) => {
+      doc.text(line, marginX, y + i * 4.2);
+    });
+    doc.setFont('helvetica', 'bold');
     doc.setFontSize(8.5);
-    doc.setTextColor(...COLORS.muted);
+    doc.setTextColor(...COLORS.teal);
     doc.text(cleanText(edu.period), pageW - marginX, y, { align: 'right' });
-    y += leftLines.length * lineH + 1.2;
+    y += degreeLines.length * 4.2 + 0.3;
+
+    // Line 2: Institution + Highlighted Score
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(8.8);
+    const instW = doc.getTextWidth(instText);
+    const sepText = '  •  ';
+    const sepW = doc.getTextWidth(sepText);
+    doc.setFont('helvetica', 'bold');
+    const scoreW = doc.getTextWidth(scoreText);
+
+    if (instW + sepW + scoreW <= contentW) {
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(...COLORS.body);
+      doc.text(instText, marginX, y);
+      doc.setTextColor(...COLORS.subtle);
+      doc.text(sepText, marginX + instW, y);
+      doc.setFont('helvetica', 'bold');
+      doc.setTextColor(...COLORS.teal);
+      doc.text(scoreText, marginX + instW + sepW, y);
+      y += 4.3;
+    } else {
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(...COLORS.body);
+      metaLines.forEach((line) => {
+        doc.text(line, marginX, y);
+        y += 4;
+      });
+    }
+
+    if (idx < EDUCATION.length - 1) {
+      doc.setDrawColor(...COLORS.rowBorder);
+      doc.setLineWidth(0.2);
+      doc.line(marginX, y - 0.8, pageW - marginX, y - 0.8);
+      y += 2;
+    } else {
+      y += 1.2;
+    }
   });
-  y += 1;
 
   // --- CERTIFICATIONS & LANGUAGES ---
   drawSectionHeading('Certifications & Languages');

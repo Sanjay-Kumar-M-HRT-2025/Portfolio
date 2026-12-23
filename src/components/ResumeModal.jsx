@@ -9,7 +9,12 @@ import {
   Sparkles,
   X,
 } from 'lucide-react';
-import { EDUCATION, PERSONAL_DETAILS, ROLE_RESUMES } from '../data/portfolioData';
+import {
+  EDUCATION,
+  EXPERIENCE_DATA,
+  PERSONAL_DETAILS,
+  ROLE_RESUMES,
+} from '../data/portfolioData';
 import {
   downloadResumePdf,
   getResumeFileName,
@@ -280,6 +285,20 @@ export default function ResumeModal({ isOpen, initialRoleId, onClose }) {
                   </li>
                 ))}
               </ul>
+              <div className="mt-3 space-y-1.5 pt-2.5 border-t border-[var(--border-subtle)]">
+                {EXPERIENCE_DATA.products.map((product) => {
+                  const stack = product.techStack || product.tags || [];
+                  if (stack.length === 0) return null;
+                  return (
+                    <p key={product.id} className="text-[11px] text-[var(--text-secondary)] leading-relaxed">
+                      <span className="font-semibold text-[var(--text-primary)]">
+                        {product.name} Stack:
+                      </span>{' '}
+                      <span className="font-mono text-[var(--accent-2)]">{stack.join(', ')}</span>
+                    </p>
+                  );
+                })}
+              </div>
             </div>
 
             <div className="pt-3 border-t border-[var(--border-subtle)] flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[var(--text-muted)]">

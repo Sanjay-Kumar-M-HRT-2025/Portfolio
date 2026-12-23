@@ -212,7 +212,28 @@ export const EXPERIENCE_DATA = {
         'Built an interactive Design Image Editor and Design Data Comparison module to streamline visual review, side-by-side specification checks, and design validation.',
         'Architected complete UI styling supporting Light, Dark, and System Default themes accented with curated pastel color palettes across desktop and tablet viewports.',
       ],
-      tags: ['React.js', 'Vite', 'Interactive Canvas', 'REST APIs', 'Multi-Theme System', '4-Repo Architecture'],
+      tags: [
+        'React.js',
+        'Vite',
+        'TypeScript',
+        'Tailwind CSS',
+        'shadcn/ui',
+        'NestJS',
+        'REST APIs',
+        'Prisma ORM',
+        'PostgreSQL',
+      ],
+      techStack: [
+        'React.js',
+        'Vite',
+        'TypeScript',
+        'Tailwind CSS',
+        'shadcn/ui',
+        'NestJS',
+        'REST APIs',
+        'Prisma ORM',
+        'PostgreSQL',
+      ],
     },
     {
       id: 'bookwedgo',
@@ -245,7 +266,26 @@ export const EXPERIENCE_DATA = {
         'Designed and built the initial interactive CRM prototype from scratch to secure client-side stakeholder approval on core workflows and screen layouts.',
         'Led complete frontend implementation of all approved prototype features, translating lead management and operational workflows into responsive production screens.',
       ],
-      tags: ['React.js', 'CRM Architecture', 'Rapid Prototyping', 'Lead Workflows', 'Responsive UI'],
+      tags: [
+        'React.js',
+        'Vite',
+        'TypeScript',
+        'Tailwind CSS',
+        'shadcn/ui',
+        'REST APIs',
+        'Prisma ORM',
+        'PostgreSQL',
+      ],
+      techStack: [
+        'React.js',
+        'Vite',
+        'TypeScript',
+        'Tailwind CSS',
+        'shadcn/ui',
+        'REST APIs',
+        'Prisma ORM',
+        'PostgreSQL',
+      ],
     },
   ],
 };
@@ -260,7 +300,17 @@ export const PROJECTS = [
     role: 'Frontend Owner (4 Core Repos)',
     shortDesc:
       'Multi-repository enterprise platform spanning Admin, Design Studio, Product Bank, and Sales with an interactive Design Image Editor and multi-theme architecture.',
-    techStack: ['React.js', 'Vite', 'JavaScript (ES6+)', 'Canvas / Image Editor', 'REST APIs', 'CSS3'],
+    techStack: [
+      'React.js',
+      'Vite',
+      'TypeScript',
+      'Tailwind CSS',
+      'shadcn/ui',
+      'NestJS',
+      'REST APIs',
+      'Prisma ORM',
+      'PostgreSQL',
+    ],
     problem:
       'Jewelry design lifecycle teams needed unified workflows across four separate repositories without visual inconsistency, slow spec verification, or rigid single-theme UI.',
     architecture:
@@ -281,7 +331,16 @@ export const PROJECTS = [
     role: 'Lead Frontend Developer',
     shortDesc:
       'Wedding venue marketplace CRM built from an interactive zero-to-one stakeholder prototype into full responsive production lead-management screens.',
-    techStack: ['React.js', 'JavaScript (ES6+)', 'REST APIs', 'Responsive Design', 'UI Prototyping'],
+    techStack: [
+      'React.js',
+      'Vite',
+      'TypeScript',
+      'Tailwind CSS',
+      'shadcn/ui',
+      'REST APIs',
+      'Prisma ORM',
+      'PostgreSQL',
+    ],
     problem:
       'Client stakeholders needed to visualize and validate complex venue lead pipelines and operational workflows before committing to full engineering build-out.',
     architecture:
@@ -385,7 +444,10 @@ export const SKILL_CATEGORIES = [
     skills: [
       { name: 'React.js', level: 'Production', note: '4 core enterprise repos + CRM & MERN apps' },
       { name: 'Vite', level: 'Production', note: 'Fast module bundling & modern frontend builds' },
+      { name: 'TypeScript', level: 'Production', note: 'Type-safe component & API integration' },
       { name: 'JavaScript (ES6+)', level: 'Production', note: 'Async workflows, state & UI logic' },
+      { name: 'Tailwind CSS', level: 'Production', note: 'Utility-first responsive design systems' },
+      { name: 'shadcn/ui', level: 'Production', note: 'Accessible composable UI primitives' },
       { name: 'HTML5 & CSS3', level: 'Production', note: 'Semantic markup & custom design tokens' },
       { name: 'Bootstrap', level: 'Proficient', note: 'Rapid responsive layout systems' },
       { name: 'Interactive Canvas & Image Manipulation', level: 'Production', note: 'Built Goldis Design Image Editor' },
@@ -400,7 +462,9 @@ export const SKILL_CATEGORIES = [
     summary: 'RESTful service design, authentication & frontend-to-backend integration',
     skills: [
       { name: 'Node.js', level: 'Full-Stack', note: 'Payroll & Material Tracker APIs' },
+      { name: 'NestJS', level: 'Production', note: 'Modular TypeScript enterprise backend APIs' },
       { name: 'Express.js', level: 'Full-Stack', note: 'Modular REST routes & middleware' },
+      { name: 'Prisma ORM', level: 'Production', note: 'Type-safe schema modeling & DB queries' },
       { name: 'RESTful APIs', level: 'Production', note: 'Full DRC Report & Catalogue integration' },
       { name: 'CRUD Operations', level: 'Full-Stack', note: 'Structured data validation & queries' },
       { name: 'JWT Authentication', level: 'Proficient', note: 'Stateless route protection & auth flows' },
@@ -412,6 +476,7 @@ export const SKILL_CATEGORIES = [
     label: 'Databases & Cloud',
     summary: 'NoSQL document modeling, relational SQL & cloud database tooling',
     skills: [
+      { name: 'PostgreSQL', level: 'Production', note: 'Relational production data with Prisma ORM' },
       { name: 'MongoDB', level: 'Full-Stack', note: 'Core database for MERN & RN apps' },
       { name: 'MongoDB Atlas', level: 'Full-Stack', note: 'Cloud cluster management' },
       { name: 'MongoDB Compass', level: 'Full-Stack', note: 'Schema inspection & query tuning' },
@@ -441,6 +506,7 @@ export const SKILL_CATEGORIES = [
       { name: 'Claude', level: 'Daily Workflow', note: 'Code review & refactoring' },
       { name: 'Antigravity', level: 'Daily Workflow', note: 'Agentic engineering workflows' },
       { name: 'GitHub Copilot', level: 'Daily Workflow', note: 'In-editor code velocity' },
+      { name: 'Stitch AI', level: 'Daily Workflow', note: 'AI-driven UI design & rapid prototyping' },
     ],
   },
 ];
