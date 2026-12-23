@@ -110,7 +110,7 @@ export default function ProjectsSection({
                       {project.category}
                     </span>
                     <span className="text-[11px] font-mono text-[var(--text-secondary)]">
-                      {project.period}
+                      ({project.period})
                     </span>
                   </div>
 

@@ -89,7 +89,7 @@ export default function ExperienceSection() {
                     {activeProduct.name}
                   </span>
                   <span className="text-xs font-mono text-[var(--text-secondary)]">
-                    {activeProduct.period}
+                    ({activeProduct.period})
                   </span>
                 </div>
                 <h3 className="font-display text-xl sm:text-2xl font-bold">{activeProduct.subtitle}</h3>

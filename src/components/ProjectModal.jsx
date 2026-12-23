@@ -42,7 +42,7 @@ export default function ProjectModal({ project, onClose, onOpenResume }) {
             <span className="rounded-lg px-2.5 py-1 text-xs font-mono bg-[var(--accent-soft)] text-[var(--accent-1)]">
               {project.category}
             </span>
-            <span className="text-xs font-mono text-[var(--text-muted)]">{project.period}</span>
+            <span className="text-xs font-mono text-[var(--text-muted)]">({project.period})</span>
           </div>
           <h3 className="font-display text-2xl sm:text-3xl font-bold">{project.title}</h3>
           <p className="text-sm font-mono text-[var(--accent-2)]">Role: {project.role} — SK</p>

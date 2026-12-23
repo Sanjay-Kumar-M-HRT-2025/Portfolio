@@ -98,11 +98,11 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
 
   const pageW = doc.internal.pageSize.getWidth();
   const pageH = doc.internal.pageSize.getHeight();
-  const marginX = 14;
-  const marginTop = 13;
-  const marginBottom = 13;
+  const marginX = 16;
+  const marginTop = 15;
+  const marginBottom = 15;
   const contentW = pageW - marginX * 2;
-  const lineH = 4.2;
+  const lineH = 4.65;
 
   let y = marginTop;
 
@@ -114,31 +114,31 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
   };
 
   const drawSectionHeading = (title) => {
-    ensureSpace(12);
-    y += 2;
+    ensureSpace(16);
+    y += 3.5;
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9.8);
+    doc.setFontSize(10);
     doc.setTextColor(...COLORS.ink);
     doc.text(cleanText(title.toUpperCase()), marginX, y);
-    y += 1.6;
+    y += 2;
     doc.setDrawColor(...COLORS.border);
     doc.setLineWidth(0.35);
     doc.line(marginX, y, pageW - marginX, y);
-    y += 4.5;
+    y += 5.5;
   };
 
   const drawBullet = (text) => {
-    const bulletIndent = 4.2;
+    const bulletIndent = 4.5;
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(9);
+    doc.setFontSize(9.1);
     doc.setTextColor(...COLORS.body);
     const lines = doc.splitTextToSize(cleanText(text), contentW - bulletIndent);
-    ensureSpace(lines.length * lineH + 1.5);
+    ensureSpace(lines.length * lineH + 2);
     doc.circle(marginX + 1.5, y - 1.1, 0.55, 'F');
     lines.forEach((line, idx) => {
       doc.text(line, marginX + bulletIndent, y + idx * lineH);
     });
-    y += lines.length * lineH + 1.2;
+    y += lines.length * lineH + 1.8;
   };
 
   const drawTechStack = (items, indentMm = 0) => {
@@ -147,7 +147,7 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
     const startX = marginX + indentMm;
     const availW = contentW - indentMm;
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.5);
+    doc.setFontSize(8.7);
     const labelW = doc.getTextWidth(label);
     const stackText = cleanText(items.join(', '));
 
@@ -158,11 +158,13 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
     const remainder = stackText.slice(firstLine.length).trimStart();
     const extraLines = remainder ? doc.splitTextToSize(remainder, availW) : [];
     const totalLines = 1 + extraLines.length;
+    const stackLineH = 4.3;
 
-    ensureSpace(totalLines * 3.9 + 1.5);
+    ensureSpace(totalLines * stackLineH + 3.5);
+    y += 0.8;
 
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.5);
+    doc.setFontSize(8.7);
     doc.setTextColor(...COLORS.ink);
     doc.text(label, startX, y);
 
@@ -171,68 +173,86 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
     doc.text(firstLine, startX + labelW, y);
 
     extraLines.forEach((line, idx) => {
-      doc.text(line, startX, y + (idx + 1) * 3.9);
+      doc.text(line, startX, y + (idx + 1) * stackLineH);
     });
 
-    y += totalLines * 3.9 + 1.8;
+    y += totalLines * stackLineH + 2.6;
   };
 
   // --- HEADER ---
-  const photoSize = 21;
-  const headerTextW = withPhoto ? contentW - photoSize - 6 : contentW;
+  const photoSize = 24;
+  const headerTextW = withPhoto ? contentW - photoSize - 8 : contentW;
 
   if (withPhoto) {
     const photoDataUrl = await loadCircularPhotoDataUrl('/images/sk-headshot.jpg');
     if (photoDataUrl) {
-      doc.addImage(photoDataUrl, 'PNG', pageW - marginX - photoSize, y - 1, photoSize, photoSize);
+      doc.addImage(photoDataUrl, 'PNG', pageW - marginX - photoSize, y, photoSize, photoSize);
     }
   }
 
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(18);
+  doc.setFontSize(20);
   doc.setTextColor(...COLORS.ink);
-  doc.text(cleanText(PERSONAL_DETAILS.fullName), marginX, y + 4.5);
-  y += 9.2;
+  doc.text(cleanText(PERSONAL_DETAILS.fullName), marginX, y + 5.2);
+  y += 11.4;
 
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10);
+  doc.setFontSize(10.8);
   doc.setTextColor(...COLORS.teal);
   const subtitleText = cleanText(activeRole.role);
   const subtitleLines = doc.splitTextToSize(subtitleText, headerTextW);
   subtitleLines.forEach((line) => {
     doc.text(line, marginX, y);
-    y += 4.5;
+    y += 5.4;
   });
 
+  y += 1.4;
+
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(8.7);
+  doc.setFontSize(9);
   doc.setTextColor(...COLORS.muted);
   const contactText = cleanText(
-    `${PERSONAL_DETAILS.phone}  |  ${PERSONAL_DETAILS.email}  |  ${PERSONAL_DETAILS.location}`
+    `${PERSONAL_DETAILS.phone}   •   ${PERSONAL_DETAILS.email}   •   ${PERSONAL_DETAILS.location}`
   );
   const contactLines = doc.splitTextToSize(contactText, headerTextW);
   contactLines.forEach((line) => {
     doc.text(line, marginX, y);
-    y += 4;
+    y += 5.2;
   });
 
-  // Links line 1: LinkedIn | GitHub
-  doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8.6);
-  doc.setTextColor(...COLORS.teal);
+  // Links line 1: LinkedIn & GitHub (with clean labels)
+  const liPrefix = 'LinkedIn: ';
+  const ghPrefix = 'GitHub: ';
   const liLabel = cleanText(PERSONAL_DETAILS.linkedinLabel);
   const ghLabel = cleanText(PERSONAL_DETAILS.githubLabel);
-  const sep = '  |  ';
-  doc.textWithLink(liLabel, marginX, y, { url: PERSONAL_DETAILS.linkedin });
-  const liW = doc.getTextWidth(liLabel);
-  doc.setTextColor(...COLORS.subtle);
-  doc.setFont('helvetica', 'normal');
-  doc.text(sep, marginX + liW, y);
-  const sepW = doc.getTextWidth(sep);
+  const sep = '   •   ';
+
+  doc.setFontSize(8.9);
+  let linkX = marginX;
+
   doc.setFont('helvetica', 'bold');
+  doc.setTextColor(...COLORS.ink);
+  doc.text(liPrefix, linkX, y);
+  linkX += doc.getTextWidth(liPrefix);
+
+  doc.setFont('helvetica', 'normal');
   doc.setTextColor(...COLORS.teal);
-  doc.textWithLink(ghLabel, marginX + liW + sepW, y, { url: PERSONAL_DETAILS.github });
-  y += 4.2;
+  doc.textWithLink(liLabel, linkX, y, { url: PERSONAL_DETAILS.linkedin });
+  linkX += doc.getTextWidth(liLabel);
+
+  doc.setTextColor(...COLORS.subtle);
+  doc.text(sep, linkX, y);
+  linkX += doc.getTextWidth(sep);
+
+  doc.setFont('helvetica', 'bold');
+  doc.setTextColor(...COLORS.ink);
+  doc.text(ghPrefix, linkX, y);
+  linkX += doc.getTextWidth(ghPrefix);
+
+  doc.setFont('helvetica', 'normal');
+  doc.setTextColor(...COLORS.teal);
+  doc.textWithLink(ghLabel, linkX, y, { url: PERSONAL_DETAILS.github });
+  y += 5.2;
 
   // Links line 2: Portfolio Link
   if (PERSONAL_DETAILS.portfolio) {
@@ -241,47 +261,50 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
     doc.setTextColor(...COLORS.ink);
     doc.text(prefix, marginX, y);
     const prefixW = doc.getTextWidth(prefix);
+    doc.setFont('helvetica', 'normal');
     doc.setTextColor(...COLORS.teal);
     doc.textWithLink(cleanText(PERSONAL_DETAILS.portfolio), marginX + prefixW, y, {
       url: PERSONAL_DETAILS.portfolio,
     });
-    y += 4.2;
+    y += 5.5;
   }
 
   if (withPhoto) {
-    y = Math.max(y, marginTop + photoSize + 1);
+    y = Math.max(y, marginTop + photoSize + 3);
+  } else {
+    y += 1;
   }
 
   doc.setDrawColor(...COLORS.teal);
-  doc.setLineWidth(0.7);
+  doc.setLineWidth(0.75);
   doc.line(marginX, y, pageW - marginX, y);
-  y += 5;
+  y += 6.5;
 
   // --- PROFESSIONAL SUMMARY ---
   drawSectionHeading('Professional Summary');
   doc.setFont('helvetica', 'normal');
-  doc.setFontSize(9.1);
+  doc.setFontSize(9.2);
   doc.setTextColor(...COLORS.body);
   const summaryLines = doc.splitTextToSize(cleanText(activeRole.summary), contentW);
-  ensureSpace(summaryLines.length * lineH + 2);
+  ensureSpace(summaryLines.length * lineH + 3);
   summaryLines.forEach((line) => {
     doc.text(line, marginX, y);
     y += lineH;
   });
-  y += 1.5;
+  y += 2;
 
   // --- WORK EXPERIENCE ---
   drawSectionHeading('Work Experience');
-  ensureSpace(10);
+  ensureSpace(12);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(9.4);
+  doc.setFontSize(9.6);
   doc.setTextColor(...COLORS.ink);
   doc.text(cleanText(`${EXPERIENCE_DATA.role} — ${EXPERIENCE_DATA.company}`), marginX, y);
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(8.7);
+  doc.setFontSize(8.8);
   doc.setTextColor(...COLORS.teal);
   doc.text(cleanText(EXPERIENCE_DATA.period), pageW - marginX, y, { align: 'right' });
-  y += 4.8;
+  y += 6;
 
   EXPERIENCE_DATA.products.forEach((product) => {
     const bullets =
@@ -290,20 +313,20 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
         : product.highlights || [];
     const stackItems = product.techStack || product.tags || [];
 
-    ensureSpace(12);
+    ensureSpace(16);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9.2);
+    doc.setFontSize(9.3);
     doc.setTextColor(...COLORS.ink);
     doc.text(cleanText(`${product.name} — ${product.subtitle}`), marginX, y);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.6);
+    doc.setFontSize(8.7);
     doc.setTextColor(...COLORS.teal);
-    doc.text(cleanText(product.period), pageW - marginX, y, { align: 'right' });
-    y += 4.5;
+    doc.text(cleanText(`(${product.period})`), pageW - marginX, y, { align: 'right' });
+    y += 5.2;
 
     bullets.forEach((item) => drawBullet(item));
-    drawTechStack(stackItems, 4.2);
-    y += 1.2;
+    drawTechStack(stackItems, 4.5);
+    y += 2.2;
   });
 
   // --- TECHNICAL SKILLS ---
@@ -318,106 +341,115 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
     })),
   ];
 
-  const catColW = 44;
+  const catColW = 45;
   const valColW = contentW - catColW - 4;
+  const skillLineH = 4.5;
 
   skillRows.forEach((row, idx) => {
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.8);
+    doc.setFontSize(8.9);
     const valLines = doc.splitTextToSize(cleanText(row.values), valColW);
-    const catLines = doc.splitTextToSize(cleanText(row.label), catColW - 3);
+    const catLines = doc.splitTextToSize(cleanText(row.label), catColW - 4);
     const rowLines = Math.max(valLines.length, catLines.length);
-    const rowH = rowLines * 4 + 3;
+    const rowH = rowLines * skillLineH + 4;
 
     ensureSpace(rowH);
 
     if (idx % 2 === 1) {
       doc.setFillColor(...COLORS.rowAlt);
-      doc.rect(marginX, y - 3.3, contentW, rowH, 'F');
+      doc.rect(marginX, y - 3.6, contentW, rowH, 'F');
     }
 
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.8);
+    doc.setFontSize(8.9);
     doc.setTextColor(...COLORS.ink);
     catLines.forEach((line, i) => {
-      doc.text(line, marginX + 1.5, y + i * 4);
+      doc.text(line, marginX + 2, y + i * skillLineH);
     });
 
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.8);
-    doc.setTextColor(...COLORS.body);
-    valLines.forEach((line, i) => {
-      doc.text(line, marginX + catColW, y + i * 4);
-    });
-
-    y += rowH - 1.5;
-    doc.setDrawColor(...COLORS.rowBorder);
-    doc.setLineWidth(0.2);
-    doc.line(marginX, y - 1.2, pageW - marginX, y - 1.2);
-    y += 1.5;
-  });
-  y += 1.5;
-
-  // --- KEY PROJECTS ---
-  drawSectionHeading('Key Projects');
-  PROJECTS.forEach((proj) => {
     doc.setFont('helvetica', 'normal');
     doc.setFontSize(8.9);
+    doc.setTextColor(...COLORS.body);
+    valLines.forEach((line, i) => {
+      doc.text(line, marginX + catColW, y + i * skillLineH);
+    });
+
+    y += rowH - 1.2;
+    doc.setDrawColor(...COLORS.rowBorder);
+    doc.setLineWidth(0.2);
+    doc.line(marginX, y - 1.6, pageW - marginX, y - 1.6);
+    y += 1.6;
+  });
+  y += 2;
+
+  // --- KEY PROJECTS (Personal / Academic builds, excluding Work Experience products) ---
+  const experienceNames = new Set(
+    EXPERIENCE_DATA.products.map((p) => p.name.toLowerCase())
+  );
+  const keyProjects = PROJECTS.filter(
+    (proj) =>
+      !['goldis-platform', 'bookwedgo-crm'].includes(proj.id) &&
+      !experienceNames.has(proj.title.toLowerCase())
+  );
+  drawSectionHeading('Key Projects');
+  keyProjects.forEach((proj) => {
+    doc.setFont('helvetica', 'normal');
+    doc.setFontSize(9);
     const descText = cleanText(proj.shortDesc);
     const descLines = doc.splitTextToSize(descText, contentW);
-    ensureSpace(5 + descLines.length * lineH + 5);
+    ensureSpace(7 + descLines.length * lineH + 7);
 
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9.2);
+    doc.setFontSize(9.4);
     doc.setTextColor(...COLORS.ink);
     doc.text(cleanText(proj.title), marginX, y);
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.5);
+    doc.setFontSize(8.6);
     doc.setTextColor(...COLORS.teal);
-    doc.text(cleanText(proj.period), pageW - marginX, y, { align: 'right' });
-    y += 4.3;
+    doc.text(cleanText(`(${proj.period})`), pageW - marginX, y, { align: 'right' });
+    y += 4.8;
 
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.9);
+    doc.setFontSize(9);
     doc.setTextColor(...COLORS.body);
     descLines.forEach((line) => {
       doc.text(line, marginX, y);
       y += lineH;
     });
     drawTechStack(proj.techStack || []);
-    y += 1.2;
+    y += 2.2;
   });
 
   // --- EDUCATION ---
   drawSectionHeading('Education');
   EDUCATION.forEach((edu, idx) => {
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9.2);
-    const degreeLines = doc.splitTextToSize(cleanText(edu.degree), contentW - 34);
+    doc.setFontSize(9.3);
+    const degreeLines = doc.splitTextToSize(cleanText(edu.degree), contentW - 36);
     const instText = cleanText(edu.institution);
     const scoreText = cleanText(`Score: ${edu.score}`);
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.8);
+    doc.setFontSize(8.9);
     const metaLines = doc.splitTextToSize(`${instText}  •  ${scoreText}`, contentW);
 
-    ensureSpace(degreeLines.length * 4.2 + metaLines.length * 4 + 3);
+    ensureSpace(degreeLines.length * 4.5 + metaLines.length * 4.3 + 4);
 
     // Line 1: Degree + Period
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(9.2);
+    doc.setFontSize(9.3);
     doc.setTextColor(...COLORS.ink);
     degreeLines.forEach((line, i) => {
-      doc.text(line, marginX, y + i * 4.2);
+      doc.text(line, marginX, y + i * 4.5);
     });
     doc.setFont('helvetica', 'bold');
-    doc.setFontSize(8.5);
+    doc.setFontSize(8.6);
     doc.setTextColor(...COLORS.teal);
     doc.text(cleanText(edu.period), pageW - marginX, y, { align: 'right' });
-    y += degreeLines.length * 4.2 + 0.3;
+    y += degreeLines.length * 4.5 + 0.5;
 
     // Line 2: Institution + Highlighted Score
     doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.8);
+    doc.setFontSize(8.9);
     const instW = doc.getTextWidth(instText);
     const sepText = '  •  ';
     const sepW = doc.getTextWidth(sepText);
@@ -433,45 +465,38 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
       doc.setFont('helvetica', 'bold');
       doc.setTextColor(...COLORS.teal);
       doc.text(scoreText, marginX + instW + sepW, y);
-      y += 4.3;
+      y += 5;
     } else {
       doc.setFont('helvetica', 'normal');
       doc.setTextColor(...COLORS.body);
       metaLines.forEach((line) => {
         doc.text(line, marginX, y);
-        y += 4;
+        y += 4.4;
       });
     }
 
     if (idx < EDUCATION.length - 1) {
       doc.setDrawColor(...COLORS.rowBorder);
       doc.setLineWidth(0.2);
-      doc.line(marginX, y - 0.8, pageW - marginX, y - 0.8);
-      y += 2;
+      doc.line(marginX, y - 1, pageW - marginX, y - 1);
+      y += 2.6;
     } else {
-      y += 1.2;
+      y += 2;
     }
   });
 
-  // --- CERTIFICATIONS & LANGUAGES ---
-  drawSectionHeading('Certifications & Languages');
+  // --- CERTIFICATIONS ---
+  drawSectionHeading('Certifications');
   CERTIFICATIONS.forEach((cert) => {
     const text = cert.issuer ? `${cert.title} — ${cert.issuer}` : cert.title;
     drawBullet(text);
   });
 
+  // --- LANGUAGES ---
   if (Array.isArray(PERSONAL_DETAILS.languages) && PERSONAL_DETAILS.languages.length > 0) {
-    const langText = `Languages: ${PERSONAL_DETAILS.languages
-      .map((l) => `${l.name} (${l.proficiency})`)
-      .join('  |  ')}`;
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(8.9);
-    const langLines = doc.splitTextToSize(cleanText(langText), contentW);
-    ensureSpace(langLines.length * lineH + 2);
-    doc.setTextColor(...COLORS.body);
-    langLines.forEach((line) => {
-      doc.text(line, marginX, y);
-      y += lineH;
+    drawSectionHeading('Languages');
+    PERSONAL_DETAILS.languages.forEach((lang) => {
+      drawBullet(`${lang.name} — ${lang.proficiency}`);
     });
   }
 
