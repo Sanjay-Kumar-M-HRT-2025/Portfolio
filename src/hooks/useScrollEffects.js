@@ -1,83 +1,36 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 
-export function useScrollProgress() {
-  const [progress, setProgress] = useState(0);
+export function useIsScrolled() {
   const [isScrolled, setIsScrolled] = useState(false);
 
   useEffect(() => {
-    const handleScroll = () => {
-      const scrollTop = window.scrollY;
-      const docHeight = document.documentElement.scrollHeight - window.innerHeight;
-      const pct = docHeight > 0 ? Math.min(100, Math.max(0, (scrollTop / docHeight) * 100)) : 0;
-      setProgress(pct);
-      setIsScrolled(scrollTop > 32);
-    };
-
-    handleScroll();
-    window.addEventListener('scroll', handleScroll, { passive: true });
-    return () => window.removeEventListener('scroll', handleScroll);
+    const onScroll = () => setIsScrolled(window.scrollY > 24);
+    onScroll();
+    window.addEventListener('scroll', onScroll, { passive: true });
+    return () => window.removeEventListener('scroll', onScroll);
   }, []);
 
-  return { progress, isScrolled };
+  return isScrolled;
 }
 
 export function useActiveSection(sectionIds) {
-  const [activeId, setActiveId] = useState(sectionIds[0] || 'hero');
+  const [activeId, setActiveId] = useState(sectionIds[0]);
 
   useEffect(() => {
-    const elements = sectionIds
-      .map((id) => document.getElementById(id))
-      .filter(Boolean);
-
-    if (!elements.length) return;
-
+    // A section is active while it crosses a thin line near the middle of the screen.
     const observer = new IntersectionObserver(
       (entries) => {
-        const visible = entries
-          .filter((entry) => entry.isIntersecting)
-          .sort((a, b) => b.intersectionRatio - a.intersectionRatio);
-        if (visible.length > 0) {
-          setActiveId(visible[0].target.id);
-        }
+        const current = entries.find((entry) => entry.isIntersecting);
+        if (current) setActiveId(current.target.id);
       },
-      {
-        rootMargin: '-25% 0px -45% 0px',
-        threshold: [0.1, 0.35, 0.6],
-      }
+      { rootMargin: '-45% 0px -54% 0px' }
     );
-
-    elements.forEach((el) => observer.observe(el));
+    sectionIds.forEach((id) => {
+      const section = document.getElementById(id);
+      if (section) observer.observe(section);
+    });
     return () => observer.disconnect();
   }, [sectionIds]);
 
   return activeId;
-}
-
-export function useReveal(delayMs = 0) {
-  const ref = useRef(null);
-  const [isVisible, setIsVisible] = useState(false);
-
-  useEffect(() => {
-    const node = ref.current;
-    if (!node) return;
-
-    const observer = new IntersectionObserver(
-      ([entry]) => {
-        if (entry.isIntersecting) {
-          setIsVisible(true);
-          observer.unobserve(node);
-        }
-      },
-      { threshold: 0.12, rootMargin: '0px 0px -40px 0px' }
-    );
-
-    observer.observe(node);
-    return () => observer.disconnect();
-  }, []);
-
-  return {
-    ref,
-    className: isVisible ? 'reveal-visible' : 'reveal-hidden',
-    style: delayMs ? { transitionDelay: `${delayMs}ms` } : undefined,
-  };
 }
