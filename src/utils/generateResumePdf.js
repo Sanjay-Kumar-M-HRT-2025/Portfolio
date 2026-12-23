@@ -100,7 +100,7 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
   const pageH = doc.internal.pageSize.getHeight();
   const marginX = 14;
   const marginTop = 13;
-  const marginBottom = 16;
+  const marginBottom = 13;
   const contentW = pageW - marginX * 2;
   const lineH = 4.2;
 
@@ -197,7 +197,7 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(10);
   doc.setTextColor(...COLORS.teal);
-  const subtitleText = cleanText(`${activeRole.role} • ${activeRole.badge}`);
+  const subtitleText = cleanText(activeRole.role);
   const subtitleLines = doc.splitTextToSize(subtitleText, headerTextW);
   subtitleLines.forEach((line) => {
     doc.text(line, marginX, y);
@@ -473,27 +473,6 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
       doc.text(line, marginX, y);
       y += lineH;
     });
-  }
-
-  // --- PAGE FOOTERS ---
-  const totalPages = doc.getNumberOfPages();
-  const variantLabel = withPhoto ? 'Tailored Resume with Photo' : 'Tailored ATS Resume';
-  for (let p = 1; p <= totalPages; p += 1) {
-    doc.setPage(p);
-    const footerY = pageH - 8.5;
-    doc.setDrawColor(...COLORS.border);
-    doc.setLineWidth(0.25);
-    doc.line(marginX, footerY - 3, pageW - marginX, footerY - 3);
-    doc.setFont('helvetica', 'normal');
-    doc.setFontSize(7.8);
-    doc.setTextColor(...COLORS.subtle);
-    doc.text(cleanText(`${PERSONAL_DETAILS.fullName} — ${activeRole.role}`), marginX, footerY);
-    doc.text(
-      cleanText(`${variantLabel}  •  Page ${p} of ${totalPages}`),
-      pageW - marginX,
-      footerY,
-      { align: 'right' }
-    );
   }
 
   return doc;
