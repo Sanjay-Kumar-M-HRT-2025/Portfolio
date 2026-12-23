@@ -19,13 +19,6 @@ export const PERSONAL_DETAILS = {
   ],
 };
 
-export const HERO_METRICS = [
-  { label: 'Core Repositories Owned', value: '4+', sub: 'Admin, Studio, Bank, Sales' },
-  { label: 'Production Platforms', value: '2', sub: 'Goldis ERP & BookWedGo CRM' },
-  { label: 'MCA Academic Score', value: '85.77%', sub: 'RVS College, Coimbatore' },
-  { label: 'Shipped Projects', value: '6+', sub: 'React, MERN, RN & Django' },
-];
-
 export const ROLE_RESUMES = [
   {
     id: 'software-engineer',
@@ -567,36 +560,5 @@ export const CERTIFICATIONS = [
     title: 'Python for Beginners • MongoDB • HTML5',
     issuer: 'Technical Foundation Credentials',
     tags: ['Python', 'MongoDB', 'HTML5'],
-  },
-];
-
-export const CAPABILITIES = [
-  {
-    id: 'multi-repo-frontend',
-    title: 'Multi-Repo Frontend Systems',
-    metric: '4 Core Repos',
-    description:
-      'End-to-end React.js + Vite architecture spanning Admin, Design Studio, Product Bank, and Sales with shared design standards.',
-  },
-  {
-    id: 'interactive-tools',
-    title: 'Interactive Canvas & Data UIs',
-    metric: 'Visual Precision',
-    description:
-      'Custom Design Image Editors, side-by-side Design Data Comparison modules, and structured DRC reporting dashboards.',
-  },
-  {
-    id: 'theme-architecture',
-    title: 'Multi-Theme Design Systems',
-    metric: 'Light • Dark • System',
-    description:
-      'Curated pastel & high-contrast design token architectures responding seamlessly to user preference and viewport size.',
-  },
-  {
-    id: 'prototype-to-prod',
-    title: 'Zero-to-One CRM & MERN Delivery',
-    metric: 'Prototype → Prod',
-    description:
-      'Rapid interactive prototypes for stakeholder sign-off followed by full-stack React, Node.js, Express, and MongoDB execution.',
   },
 ];
