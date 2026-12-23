@@ -1,10 +1,23 @@
 import { useEffect, useRef, useState } from 'react';
-import { Pause, Play } from 'lucide-react';
+import { Moon, Pause, Play, Sun } from 'lucide-react';
 import { MOODS } from '../data/siteContent';
 
 const MOOD_INTERVAL = 2000;
 
-export default function HeroSection({ mood, onMoodChange, onOpenResume }) {
+const MOOD_EMOJIS = {
+  main: '😎',
+  veera: '😤',
+  hasya: '😂',
+  adbhuta: '😲',
+  krodha: '😡',
+  shringara: '😍',
+  karuna: '😢',
+  bhayanaka: '😱',
+  bibhatsa: '🤢',
+  shanta: '😌',
+};
+
+export default function HeroSection({ mood, onMoodChange, onOpenResume, isDark, onToggleTheme }) {
   const sectionRef = useRef(null);
   const [inView, setInView] = useState(true);
   const [playing, setPlaying] = useState(
@@ -49,6 +62,13 @@ export default function HeroSection({ mood, onMoodChange, onOpenResume }) {
     };
   }, [mood, playing, inView, onMoodChange]);
 
+  const handleNextMood = () => {
+    const next = MOODS[(MOODS.findIndex((item) => item.id === mood.id) + 1) % MOODS.length];
+    onMoodChange(next);
+  };
+
+  const activeEmoji = MOOD_EMOJIS[mood.id] || MOOD_EMOJIS.main;
+
   return (
     <section ref={sectionRef} id="hero" className="hero" style={{ backgroundColor: underneath }}>
       <div key={mood.id} className="hero-flood" aria-hidden="true" />
@@ -79,37 +99,51 @@ export default function HeroSection({ mood, onMoodChange, onOpenResume }) {
             <button type="button" className="btn btn-line" onClick={() => onOpenResume()}>
               Get résumé
             </button>
+            <button
+              type="button"
+              className="btn btn-line btn-theme"
+              onClick={onToggleTheme}
+              aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+              title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
+            >
+              {isDark ? <Sun /> : <Moon />}
+            </button>
           </div>
         </div>
 
-        <div className="reel">
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={() => setPlaying((value) => !value)}
-            aria-label={playing ? 'Pause the changing poses' : 'Play the changing poses'}
-          >
-            {playing ? <Pause /> : <Play />}
-          </button>
-          <div className="reel-frames">
-            {MOODS.map((item, index) => {
-              const active = item.id === mood.id;
-              return (
-                <button
-                  key={item.id}
-                  type="button"
-                  style={{ animationDelay: `${index * 90}ms` }}
-                  aria-label={`Show the ${item.meaning} pose`}
-                  aria-pressed={active}
-                  onClick={() => onMoodChange(item)}
+        {/* Play/Pause + single live emotion emoji with 2s timelapse ring */}
+        <div className="rasa-dock">
+          <div className="rasa-pill">
+            <button
+              type="button"
+              className="icon-btn rasa-toggle"
+              onClick={() => setPlaying((value) => !value)}
+              aria-label={playing ? 'Pause the changing poses' : 'Play the changing poses'}
+            >
+              {playing ? <Pause /> : <Play />}
+            </button>
+
+            <button
+              type="button"
+              className="rasa-live-orb"
+              onClick={handleNextMood}
+              aria-label={mood.meaning ? `Current mood: ${mood.meaning}. Next pose` : 'Next pose'}
+            >
+              <span key={mood.id} className="rasa-emoji" aria-hidden="true">
+                {activeEmoji}
+              </span>
+              {playing && inView && (
+                <svg
+                  key={`ring-${mood.id}`}
+                  className="rasa-ring"
+                  viewBox="0 0 44 44"
+                  aria-hidden="true"
+                  style={{ '--reel-time': `${MOOD_INTERVAL}ms` }}
                 >
-                  <img src={`/images/faces/${item.id}.webp`} alt="" draggable={false} />
-                  {active && playing && inView && (
-                    <span className="reel-bar" style={{ '--reel-time': `${MOOD_INTERVAL}ms` }} />
-                  )}
-                </button>
-              );
-            })}
+                  <circle cx="22" cy="22" r="20" />
+                </svg>
+              )}
+            </button>
           </div>
         </div>
       </div>

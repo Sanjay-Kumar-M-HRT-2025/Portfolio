@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { Check, Copy, FileText, Github, Linkedin, Mail, Phone } from 'lucide-react';
 import { PERSONAL_DETAILS } from '../data/portfolioData';
 
 export default function ContactSection({ onOpenResume }) {
@@ -18,30 +19,38 @@ export default function ContactSection({ onOpenResume }) {
     <section id="contact" className="contact">
       <div className="shell contact-grid">
         <div className="contact-text">
-          <h2>Got a role for me?</h2>
+          <h2>Let&apos;s ship something good.</h2>
           <a className="contact-email" href={`mailto:${PERSONAL_DETAILS.email}`}>
-            {PERSONAL_DETAILS.email}
+            <Mail className="contact-email-icon" aria-hidden="true" />
+            <span>{PERSONAL_DETAILS.email}</span>
           </a>
           <div className="actions">
             <button type="button" className="btn btn-solid" onClick={copyEmail}>
+              {copied ? <Check aria-hidden="true" /> : <Copy aria-hidden="true" />}
               <span aria-live="polite">{copied ? 'Copied' : 'Copy email'}</span>
             </button>
             <button type="button" className="btn btn-line" onClick={() => onOpenResume()}>
-              Get résumé
+              <FileText aria-hidden="true" />
+              <span>Get résumé</span>
             </button>
           </div>
           <ul className="contact-links">
             <li>
-              <a href={`tel:${PERSONAL_DETAILS.phone.replace(/\s/g, '')}`}>{PERSONAL_DETAILS.phone}</a>
+              <a href={`tel:${PERSONAL_DETAILS.phone.replace(/\s/g, '')}`}>
+                <Phone aria-hidden="true" />
+                <span>{PERSONAL_DETAILS.phone}</span>
+              </a>
             </li>
             <li>
               <a href={PERSONAL_DETAILS.linkedin} target="_blank" rel="noreferrer">
-                LinkedIn
+                <Linkedin aria-hidden="true" />
+                <span>LinkedIn</span>
               </a>
             </li>
             <li>
               <a href={PERSONAL_DETAILS.github} target="_blank" rel="noreferrer">
-                GitHub
+                <Github aria-hidden="true" />
+                <span>GitHub</span>
               </a>
             </li>
           </ul>

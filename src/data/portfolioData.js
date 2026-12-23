@@ -5,7 +5,7 @@ export const PERSONAL_DETAILS = {
   phone: '+91 7448433896',
   email: 'sandysanjay1302@gmail.com',
   location: 'Veerapandi, Tirupur, Tamil Nadu - 641605',
-  shortLocation: 'Tirupur / Coimbatore, India',
+  shortLocation: 'Tirupur, India',
   linkedin: 'https://www.linkedin.com/in/sanjay-kumar-m-092169227',
   linkedinLabel: 'linkedin.com/in/sanjay-kumar-m-092169227',
   github: 'https://github.com/Sanjay-Kumar-M',

@@ -29,7 +29,7 @@ export const NAV_LINKS = [
   { id: 'projects', label: 'Projects' },
   { id: 'skills', label: 'Skills' },
   { id: 'about', label: 'About' },
-  { id: 'contact', label: 'Contact' },
+  { id: 'contact', label: 'Say Something' },
 ];
 
 export const GOLDIS = {

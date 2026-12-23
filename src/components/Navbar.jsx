@@ -1,8 +1,8 @@
 import { useState } from 'react';
-import { Menu, Moon, Sun, X } from 'lucide-react';
+import { Menu, X } from 'lucide-react';
 import { NAV_LINKS } from '../data/siteContent';
 
-export default function Navbar({ isScrolled, activeSection, isDark, onToggleTheme }) {
+export default function Navbar({ isScrolled, activeSection }) {
   const [open, setOpen] = useState(false);
 
   return (
@@ -23,26 +23,16 @@ export default function Navbar({ isScrolled, activeSection, isDark, onToggleThem
             </a>
           ))}
         </nav>
-        <div className="nav-tools">
-          <button
-            type="button"
-            className="icon-btn"
-            onClick={onToggleTheme}
-            aria-label={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-          >
-            {isDark ? <Sun /> : <Moon />}
-          </button>
-          <button
-            type="button"
-            className="icon-btn nav-menu"
-            onClick={() => setOpen((value) => !value)}
-            aria-expanded={open}
-            aria-controls="site-nav"
-            aria-label={open ? 'Close menu' : 'Open menu'}
-          >
-            {open ? <X /> : <Menu />}
-          </button>
-        </div>
+        <button
+          type="button"
+          className="icon-btn nav-menu"
+          onClick={() => setOpen((value) => !value)}
+          aria-expanded={open}
+          aria-controls="site-nav"
+          aria-label={open ? 'Close menu' : 'Open menu'}
+        >
+          {open ? <X /> : <Menu />}
+        </button>
       </div>
     </header>
   );

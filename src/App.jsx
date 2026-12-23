@@ -33,14 +33,15 @@ export default function App() {
 
   return (
     <>
-      <Navbar
-        isScrolled={isScrolled}
-        activeSection={activeSection}
-        isDark={isDark}
-        onToggleTheme={toggleTheme}
-      />
+      <Navbar isScrolled={isScrolled} activeSection={activeSection} />
       <main>
-        <HeroSection mood={mood} onMoodChange={setMood} onOpenResume={openResume} />
+        <HeroSection
+          mood={mood}
+          onMoodChange={setMood}
+          onOpenResume={openResume}
+          isDark={isDark}
+          onToggleTheme={toggleTheme}
+        />
         <WorkSection />
         <ProjectsSection />
         <SkillsSection />
