@@ -72,7 +72,7 @@ export default function EducationSection() {
                           </span>
                           <span className="inline-flex items-center gap-1 text-[11px] font-mono text-[var(--text-secondary)]">
                             <Calendar className="h-3 w-3" />
-                            <span>{edu.period}</span>
+                            <span>({edu.period})</span>
                           </span>
                         </div>
 

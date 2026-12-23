@@ -1,3 +1,4 @@
+import { jsPDF } from 'jspdf';
 import {
   CERTIFICATIONS,
   EDUCATION,
@@ -30,10 +31,21 @@ function cleanText(value) {
 
 /** Load an image URL into a circular cropped PNG data URL for the Photo variant. */
 async function loadCircularPhotoDataUrl(src) {
+  if (typeof window === 'undefined' || typeof Image === 'undefined') {
+    return null;
+  }
   return new Promise((resolve) => {
+    let settled = false;
+    const finish = (val) => {
+      if (settled) return;
+      settled = true;
+      resolve(val);
+    };
+    const timer = setTimeout(() => finish(null), 2500);
     const img = new Image();
     img.crossOrigin = 'anonymous';
     img.onload = () => {
+      clearTimeout(timer);
       try {
         const size = 256;
         const canvas = document.createElement('canvas');
@@ -41,7 +53,7 @@ async function loadCircularPhotoDataUrl(src) {
         canvas.height = size;
         const ctx = canvas.getContext('2d');
         if (!ctx) {
-          resolve(null);
+          finish(null);
           return;
         }
 
@@ -51,13 +63,11 @@ async function loadCircularPhotoDataUrl(src) {
         ctx.closePath();
         ctx.clip();
 
-        // Top-aligned cover crop so face & shoulders frame cleanly
-        const scale = Math.max(size / img.width, size / img.height);
-        const drawW = img.width * scale;
-        const drawH = img.height * scale;
-        const offsetX = (size - drawW) / 2;
-        const offsetY = 0;
-        ctx.drawImage(img, offsetX, offsetY, drawW, drawH);
+        // Crop cleanly around face, raised hand, and blazer shoulders
+        const cropSize = Math.min(img.width * 0.52, img.height * 0.42);
+        const sx = Math.max(0, img.width * 0.486 - cropSize / 2);
+        const sy = Math.max(0, img.height * 0.048);
+        ctx.drawImage(img, sx, sy, cropSize, cropSize, 0, 0, size, size);
         ctx.restore();
 
         // Crisp teal ring matching resume accent
@@ -67,12 +77,15 @@ async function loadCircularPhotoDataUrl(src) {
         ctx.strokeStyle = '#0f766e';
         ctx.stroke();
 
-        resolve(canvas.toDataURL('image/png'));
+        finish(canvas.toDataURL('image/png'));
       } catch {
-        resolve(null);
+        finish(null);
       }
     };
-    img.onerror = () => resolve(null);
+    img.onerror = () => {
+      clearTimeout(timer);
+      finish(null);
+    };
     img.src = src;
   });
 }
@@ -92,7 +105,6 @@ export function getResumeFileName(roleObj, withPhoto) {
  * portfolioData.js entries so any future data edits reflect immediately.
  */
 export async function buildResumePdf(roleObj, withPhoto = false) {
-  const { jsPDF } = await import('jspdf');
   const activeRole = roleObj || ROLE_RESUMES[0];
   const doc = new jsPDF({ orientation: 'portrait', unit: 'mm', format: 'a4' });
 
@@ -180,11 +192,11 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
   };
 
   // --- HEADER ---
-  const photoSize = 24;
+  const photoSize = 22.5;
   const headerTextW = withPhoto ? contentW - photoSize - 8 : contentW;
 
   if (withPhoto) {
-    const photoDataUrl = await loadCircularPhotoDataUrl('/images/sk-headshot.jpg');
+    const photoDataUrl = await loadCircularPhotoDataUrl('/images/resume-profile.png');
     if (photoDataUrl) {
       doc.addImage(photoDataUrl, 'PNG', pageW - marginX - photoSize, y, photoSize, photoSize);
     }
@@ -193,20 +205,84 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
   doc.setFont('helvetica', 'bold');
   doc.setFontSize(20);
   doc.setTextColor(...COLORS.ink);
-  doc.text(cleanText(PERSONAL_DETAILS.fullName), marginX, y + 5.2);
+  const fullNameText = cleanText(PERSONAL_DETAILS.fullName);
+  doc.text(fullNameText, marginX, y + 5.2);
+  const nameW = doc.getTextWidth(fullNameText);
+
+  // --- HEADER ICONS (Next to name with clean gap; LinkedIn in official #0A66C2) ---
+  const iconSize = 5.8;
+  const iconGap = 2.6;
+  const iconY = y + 0.1;
+  let iconX = marginX + nameW + 6;
+
+  const drawLinkedInIcon = (x, iy, url) => {
+    if (!url) return;
+    doc.setFillColor(10, 102, 194);
+    doc.roundedRect(x, iy, iconSize, iconSize, 1.3, 1.3, 'F');
+    doc.setFont('helvetica', 'bold');
+    doc.setFontSize(8.8);
+    doc.setTextColor(255, 255, 255);
+    doc.text('in', x + iconSize / 2, iy + iconSize / 2 + 1.05, { align: 'center' });
+    doc.link(x, iy, iconSize, iconSize, { url });
+  };
+
+  const drawGitHubIcon = (x, iy, url) => {
+    if (!url) return;
+    doc.setFillColor(...COLORS.ink);
+    doc.roundedRect(x, iy, iconSize, iconSize, 1.3, 1.3, 'F');
+    const cx = x + iconSize / 2;
+    const cy = iy + iconSize / 2;
+    doc.setFillColor(255, 255, 255);
+    doc.ellipse(cx, cy - 0.15, 1.65, 1.4, 'F');
+    doc.triangle(cx - 1.4, cy - 0.8, cx - 1.3, cy - 1.95, cx - 0.5, cy - 1.3, 'F');
+    doc.triangle(cx + 1.4, cy - 0.8, cx + 1.3, cy - 1.95, cx + 0.5, cy - 1.3, 'F');
+    doc.roundedRect(cx - 1.05, cy + 0.9, 2.1, 1.7, 0.65, 0.65, 'F');
+    doc.setFillColor(...COLORS.ink);
+    doc.circle(cx - 0.58, cy - 0.1, 0.25, 'F');
+    doc.circle(cx + 0.58, cy - 0.1, 0.25, 'F');
+    doc.link(x, iy, iconSize, iconSize, { url });
+  };
+
+  const drawPortfolioIcon = (x, iy, url) => {
+    if (!url) return;
+    doc.setFillColor(...COLORS.teal);
+    doc.roundedRect(x, iy, iconSize, iconSize, 1.3, 1.3, 'F');
+    const cx = x + iconSize / 2;
+    const cy = iy + iconSize / 2;
+    const r = 1.8;
+    doc.setDrawColor(255, 255, 255);
+    doc.setLineWidth(0.32);
+    doc.circle(cx, cy, r, 'S');
+    doc.ellipse(cx, cy, 0.85, r, 'S');
+    doc.line(cx - r, cy, cx + r, cy);
+    doc.link(x, iy, iconSize, iconSize, { url });
+  };
+
+  if (PERSONAL_DETAILS.linkedin) {
+    drawLinkedInIcon(iconX, iconY, PERSONAL_DETAILS.linkedin);
+    iconX += iconSize + iconGap;
+  }
+  if (PERSONAL_DETAILS.github) {
+    drawGitHubIcon(iconX, iconY, PERSONAL_DETAILS.github);
+    iconX += iconSize + iconGap;
+  }
+  if (PERSONAL_DETAILS.portfolio) {
+    drawPortfolioIcon(iconX, iconY, PERSONAL_DETAILS.portfolio);
+  }
+
   y += 11.4;
 
   doc.setFont('helvetica', 'bold');
-  doc.setFontSize(10.8);
+  doc.setFontSize(13.2);
   doc.setTextColor(...COLORS.teal);
   const subtitleText = cleanText(activeRole.role);
   const subtitleLines = doc.splitTextToSize(subtitleText, headerTextW);
   subtitleLines.forEach((line) => {
     doc.text(line, marginX, y);
-    y += 5.4;
+    y += 6.2;
   });
 
-  y += 1.4;
+  y += 1;
 
   doc.setFont('helvetica', 'normal');
   doc.setFontSize(9);
@@ -215,64 +291,13 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
     `${PERSONAL_DETAILS.phone}   •   ${PERSONAL_DETAILS.email}   •   ${PERSONAL_DETAILS.location}`
   );
   const contactLines = doc.splitTextToSize(contactText, headerTextW);
-  contactLines.forEach((line) => {
+  contactLines.forEach((line, idx) => {
     doc.text(line, marginX, y);
-    y += 5.2;
+    y += idx < contactLines.length - 1 ? 4.8 : 2.8;
   });
 
-  // Links line 1: LinkedIn & GitHub (with clean labels)
-  const liPrefix = 'LinkedIn: ';
-  const ghPrefix = 'GitHub: ';
-  const liLabel = cleanText(PERSONAL_DETAILS.linkedinLabel);
-  const ghLabel = cleanText(PERSONAL_DETAILS.githubLabel);
-  const sep = '   •   ';
-
-  doc.setFontSize(8.9);
-  let linkX = marginX;
-
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(...COLORS.ink);
-  doc.text(liPrefix, linkX, y);
-  linkX += doc.getTextWidth(liPrefix);
-
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(...COLORS.teal);
-  doc.textWithLink(liLabel, linkX, y, { url: PERSONAL_DETAILS.linkedin });
-  linkX += doc.getTextWidth(liLabel);
-
-  doc.setTextColor(...COLORS.subtle);
-  doc.text(sep, linkX, y);
-  linkX += doc.getTextWidth(sep);
-
-  doc.setFont('helvetica', 'bold');
-  doc.setTextColor(...COLORS.ink);
-  doc.text(ghPrefix, linkX, y);
-  linkX += doc.getTextWidth(ghPrefix);
-
-  doc.setFont('helvetica', 'normal');
-  doc.setTextColor(...COLORS.teal);
-  doc.textWithLink(ghLabel, linkX, y, { url: PERSONAL_DETAILS.github });
-  y += 5.2;
-
-  // Links line 2: Portfolio Link
-  if (PERSONAL_DETAILS.portfolio) {
-    const prefix = 'Portfolio Link: ';
-    doc.setFont('helvetica', 'bold');
-    doc.setTextColor(...COLORS.ink);
-    doc.text(prefix, marginX, y);
-    const prefixW = doc.getTextWidth(prefix);
-    doc.setFont('helvetica', 'normal');
-    doc.setTextColor(...COLORS.teal);
-    doc.textWithLink(cleanText(PERSONAL_DETAILS.portfolio), marginX + prefixW, y, {
-      url: PERSONAL_DETAILS.portfolio,
-    });
-    y += 5.5;
-  }
-
   if (withPhoto) {
-    y = Math.max(y, marginTop + photoSize + 3);
-  } else {
-    y += 1;
+    y = Math.max(y, marginTop + photoSize + 0.5);
   }
 
   doc.setDrawColor(...COLORS.teal);
@@ -425,7 +450,7 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
   EDUCATION.forEach((edu, idx) => {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(9.3);
-    const degreeLines = doc.splitTextToSize(cleanText(edu.degree), contentW - 36);
+    const degreeLines = doc.splitTextToSize(cleanText(edu.degree), contentW - 44);
     const instText = cleanText(edu.institution);
     const scoreText = cleanText(`Score: ${edu.score}`);
     doc.setFont('helvetica', 'normal');
@@ -444,7 +469,7 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
     doc.setFont('helvetica', 'bold');
     doc.setFontSize(8.6);
     doc.setTextColor(...COLORS.teal);
-    doc.text(cleanText(edu.period), pageW - marginX, y, { align: 'right' });
+    doc.text(cleanText(`(${edu.period})`), pageW - marginX, y, { align: 'right' });
     y += degreeLines.length * 4.5 + 0.5;
 
     // Line 2: Institution + Highlighted Score
@@ -500,16 +525,61 @@ export async function buildResumePdf(roleObj, withPhoto = false) {
     });
   }
 
+  // --- LINKS (Dedicated bottom section with labeled clickable URLs) ---
+  const profileLinks = [
+    { label: 'LinkedIn', url: PERSONAL_DETAILS.linkedin },
+    { label: 'GitHub', url: PERSONAL_DETAILS.github },
+    { label: 'Portfolio', url: PERSONAL_DETAILS.portfolio },
+  ].filter((item) => Boolean(item.url));
+
+  if (profileLinks.length > 0) {
+    drawSectionHeading('Links');
+    profileLinks.forEach((item) => {
+      const prefix = `${item.label}: `;
+      const urlText = cleanText(item.url);
+      ensureSpace(lineH + 2);
+      doc.setFillColor(...COLORS.ink);
+      doc.circle(marginX + 1.5, y - 1.1, 0.55, 'F');
+      doc.setFont('helvetica', 'bold');
+      doc.setFontSize(9.1);
+      doc.setTextColor(...COLORS.ink);
+      doc.text(prefix, marginX + 4.5, y);
+      const prefixW = doc.getTextWidth(prefix);
+      doc.setFont('helvetica', 'normal');
+      doc.setTextColor(...COLORS.teal);
+      doc.textWithLink(urlText, marginX + 4.5 + prefixW, y, { url: item.url });
+      y += lineH + 1.8;
+    });
+  }
+
   return doc;
 }
 
 export async function downloadResumePdf(roleObj, withPhoto = false) {
   const doc = await buildResumePdf(roleObj, withPhoto);
-  doc.save(getResumeFileName(roleObj, withPhoto));
+  const fileName = getResumeFileName(roleObj, withPhoto);
+  const blob = doc.output('blob');
+  const blobUrl = URL.createObjectURL(blob);
+  const link = document.createElement('a');
+  link.href = blobUrl;
+  link.download = fileName;
+  link.rel = 'noopener';
+  link.style.display = 'none';
+  document.body.appendChild(link);
+  link.click();
+  document.body.removeChild(link);
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
 }
 
 export async function previewResumePdf(roleObj, withPhoto = false) {
+  const previewTab = window.open('', '_blank');
   const doc = await buildResumePdf(roleObj, withPhoto);
-  const blobUrl = doc.output('bloburl');
-  window.open(blobUrl, '_blank', 'noopener,noreferrer');
+  const blob = doc.output('blob');
+  const blobUrl = URL.createObjectURL(blob);
+  if (previewTab && !previewTab.closed) {
+    previewTab.location.href = blobUrl;
+  } else {
+    window.open(blobUrl, '_blank', 'noopener,noreferrer');
+  }
+  setTimeout(() => URL.revokeObjectURL(blobUrl), 60_000);
 }

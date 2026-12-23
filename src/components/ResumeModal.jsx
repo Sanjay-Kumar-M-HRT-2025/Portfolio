@@ -4,7 +4,10 @@ import {
   Download,
   ExternalLink,
   FileText,
+  Github,
+  Globe,
   Image as ImageIcon,
+  Linkedin,
   ShieldCheck,
   Sparkles,
   X,
@@ -25,6 +28,7 @@ export default function ResumeModal({ isOpen, initialRoleId, onClose }) {
   const [selectedRoleId, setSelectedRoleId] = useState(initialRoleId || ROLE_RESUMES[0].id);
   const [withPhoto, setWithPhoto] = useState(false);
   const [generatingAction, setGeneratingAction] = useState(null);
+  const [pdfError, setPdfError] = useState('');
 
   useEffect(() => {
     if (initialRoleId) {
@@ -50,18 +54,24 @@ export default function ResumeModal({ isOpen, initialRoleId, onClose }) {
     .join(' • ');
 
   const handleDownloadPdf = async () => {
+    setPdfError('');
     setGeneratingAction('download');
     try {
       await downloadResumePdf(activeRole, withPhoto);
+    } catch (err) {
+      setPdfError(err?.message || 'Unable to generate PDF. Please refresh and try again.');
     } finally {
       setGeneratingAction(null);
     }
   };
 
   const handlePreviewPdf = async () => {
+    setPdfError('');
     setGeneratingAction('preview');
     try {
       await previewResumePdf(activeRole, withPhoto);
+    } catch (err) {
+      setPdfError(err?.message || 'Unable to open PDF preview. Please refresh and try again.');
     } finally {
       setGeneratingAction(null);
     }
@@ -202,6 +212,9 @@ export default function ResumeModal({ isOpen, initialRoleId, onClose }) {
                     : 'Preview Full PDF in New Tab'}
                 </span>
               </button>
+              {pdfError && (
+                <p className="text-xs text-rose-600 dark:text-rose-400 font-medium">{pdfError}</p>
+              )}
             </div>
           </div>
 
@@ -215,33 +228,60 @@ export default function ResumeModal({ isOpen, initialRoleId, onClose }) {
                     Live Role Preview • {withPhoto ? 'With Photo' : 'ATS Classic'}
                   </span>
                 </div>
-                <h3 className="font-display text-2xl font-extrabold mt-1">
-                  {PERSONAL_DETAILS.fullName}
-                </h3>
-                <p className="text-sm font-bold text-[var(--accent-2)]">{activeRole.role}</p>
+                <div className="flex flex-wrap items-center gap-3 mt-1">
+                  <h3 className="font-display text-2xl font-extrabold">
+                    {PERSONAL_DETAILS.fullName}
+                  </h3>
+                  <div className="flex items-center gap-1.5">
+                    <a
+                      href={PERSONAL_DETAILS.linkedin}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label="Open LinkedIn Profile"
+                      title="LinkedIn"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[#0A66C2] text-white hover:opacity-90 transition-opacity"
+                    >
+                      <Linkedin className="h-3.5 w-3.5" />
+                    </a>
+                    <a
+                      href={PERSONAL_DETAILS.github}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label="Open GitHub Profile"
+                      title="GitHub"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--ink-dark)] text-[var(--ink-on-dark)] hover:opacity-85 transition-opacity"
+                    >
+                      <Github className="h-3.5 w-3.5 text-[var(--icon-accent)]" />
+                    </a>
+                    <a
+                      href={PERSONAL_DETAILS.portfolio}
+                      target="_blank"
+                      rel="noreferrer"
+                      aria-label="Open Portfolio Website"
+                      title="Portfolio"
+                      className="inline-flex h-7 w-7 items-center justify-center rounded-lg bg-[var(--accent-2)] text-white hover:opacity-90 transition-opacity"
+                    >
+                      <Globe className="h-3.5 w-3.5" />
+                    </a>
+                  </div>
+                </div>
+                <p className="text-base sm:text-lg font-bold text-[var(--accent-2)] mt-1">
+                  {activeRole.role}
+                </p>
                 <p className="text-xs text-[var(--text-muted)] mt-1">
                   {PERSONAL_DETAILS.phone} • {PERSONAL_DETAILS.email} •{' '}
                   {PERSONAL_DETAILS.shortLocation}
                 </p>
-                <p className="text-xs mt-1 font-medium text-[var(--accent-2)]">
-                  Portfolio Link:{' '}
-                  <a
-                    href={PERSONAL_DETAILS.portfolio}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="underline hover:opacity-80"
-                  >
-                    {PERSONAL_DETAILS.portfolioLabel}
-                  </a>
-                </p>
               </div>
 
               {withPhoto && (
-                <img
-                  src="/images/sk-headshot.jpg"
-                  alt="SK Portrait Preview"
-                  className="h-16 w-16 rounded-full object-cover object-top border-2 border-[var(--accent-1)] shrink-0"
-                />
+                <div className="h-16 w-16 rounded-full overflow-hidden border-2 border-[var(--accent-1)] shrink-0">
+                  <img
+                    src="/images/resume-profile.png"
+                    alt={PERSONAL_DETAILS.fullName}
+                    className="h-full w-full object-cover object-[49%_12%] scale-[1.9] origin-[49%_14%]"
+                  />
+                </div>
               )}
             </div>
 
@@ -298,6 +338,47 @@ export default function ResumeModal({ isOpen, initialRoleId, onClose }) {
                     </p>
                   );
                 })}
+              </div>
+            </div>
+
+            <div className="pt-3 border-t border-[var(--border-subtle)] space-y-1.5">
+              <h4 className="text-[11px] font-mono uppercase tracking-wider text-[var(--text-muted)]">
+                Links
+              </h4>
+              <div className="space-y-1 text-xs">
+                <p>
+                  <span className="font-semibold text-[var(--text-primary)]">LinkedIn:</span>{' '}
+                  <a
+                    href={PERSONAL_DETAILS.linkedin}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[var(--accent-2)] underline hover:opacity-80 break-all"
+                  >
+                    {PERSONAL_DETAILS.linkedin}
+                  </a>
+                </p>
+                <p>
+                  <span className="font-semibold text-[var(--text-primary)]">GitHub:</span>{' '}
+                  <a
+                    href={PERSONAL_DETAILS.github}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[var(--accent-2)] underline hover:opacity-80 break-all"
+                  >
+                    {PERSONAL_DETAILS.github}
+                  </a>
+                </p>
+                <p>
+                  <span className="font-semibold text-[var(--text-primary)]">Portfolio:</span>{' '}
+                  <a
+                    href={PERSONAL_DETAILS.portfolio}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="text-[var(--accent-2)] underline hover:opacity-80 break-all"
+                  >
+                    {PERSONAL_DETAILS.portfolio}
+                  </a>
+                </p>
               </div>
             </div>
 

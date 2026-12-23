@@ -176,10 +176,10 @@ export const EXPERIENCE_DATA = {
     {
       id: 'goldis',
       name: 'Goldis',
-      subtitle: 'Jewelry Design & Enterprise Management Platform',
+      subtitle: 'Jewellery Design & Enterprise Management Platform',
       period: 'June 2025 – Present',
       summary:
-        'Owned end-to-end frontend development across four interconnected core repositories powering the entire jewelry design lifecycle, validation, and sales operations.',
+        'Owned end-to-end frontend development across four interconnected core repositories powering the entire jewellery design lifecycle, validation, and sales operations.',
       repos: [
         {
           name: 'Admin',
@@ -319,7 +319,7 @@ export const PROJECTS = [
       'PostgreSQL',
     ],
     problem:
-      'Jewelry design lifecycle teams needed unified workflows across four separate repositories without visual inconsistency, slow spec verification, or rigid single-theme UI.',
+      'Jewellery design lifecycle teams needed unified workflows across four separate repositories without visual inconsistency, slow spec verification, or rigid single-theme UI.',
     architecture:
       'Built cohesive React + Vite modules across Admin, Design Studio, Product Bank, and Sales. Implemented DRC Report & Design Catalogue API lookups, an interactive Design Image Editor, side-by-side Design Data Comparison, and Light/Dark/System pastel theme tokens.',
     outcomes: [
@@ -526,28 +526,28 @@ export const EDUCATION = [
     degree: 'Master of Computer Applications (MCA)',
     institution: 'RVS College of Arts and Science, Coimbatore',
     score: '85.77%',
-    period: '08/2023 – 05/2025',
+    period: 'Aug 2023 – May 2025',
     highlight: 'Postgraduate distinction in Software Engineering & Applications',
   },
   {
     degree: 'Bachelor of Computer Applications (BCA)',
     institution: 'RVS College of Arts and Science, Coimbatore',
     score: '80.88%',
-    period: '08/2020 – 05/2023',
+    period: 'Aug 2020 – May 2023',
     highlight: 'Strong foundation in algorithms, databases & web technologies',
   },
   {
     degree: 'Higher Secondary Certificate (HSC)',
     institution: 'Sri Ramakrishna Vidhyalaya Matric Hr Sec School, Tirupur',
     score: '83%',
-    period: '06/2019 – 05/2020',
+    period: 'Jun 2019 – May 2020',
     highlight: 'Higher Secondary Academic Excellence',
   },
   {
     degree: 'Secondary School Leaving Certificate (SSLC)',
     institution: 'Sri Ramakrishna Vidhyalaya Matric Hr Sec School, Tirupur',
     score: '93.2%',
-    period: '06/2017 – 05/2018',
+    period: 'Jun 2017 – May 2018',
     highlight: 'Top academic distinction',
   },
 ];
