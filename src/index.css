@@ -812,46 +812,36 @@ mark {
 .contact-text {
   padding-top: clamp(4rem, 9vw, 8rem);
 }
-.contact-email {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.42em;
-  max-width: 100%;
-  margin-block: 1.5rem 2rem;
-  font-size: clamp(1.15rem, 3.3vw, 3rem);
-  font-stretch: 78%;
-  font-weight: 600;
-  line-height: 1.2;
-  text-decoration: underline 3px;
-  text-underline-offset: 0.18em;
-  word-break: break-word;
-}
-.contact-email-icon {
-  width: 0.9em;
-  height: 0.9em;
-  flex: none;
+.contact-actions {
+  margin-top: 2rem;
 }
 .contact-links {
   display: flex;
   flex-wrap: wrap;
-  gap: 0.5rem 1.75rem;
-  margin-top: 2.5rem;
-  font-weight: 700;
+  gap: 0.9rem;
+  margin-top: 2rem;
 }
-.contact-links a {
-  display: inline-flex;
-  align-items: center;
-  gap: 0.45rem;
-  padding-block: 0.5rem;
+.contact-icon-link {
+  display: grid;
+  place-items: center;
+  width: 3.6rem;
+  height: 3.6rem;
+  border-radius: 999px;
+  border: 2px solid var(--on-flood);
+  color: var(--on-flood);
+  background: color-mix(in srgb, var(--on-flood) 8%, transparent);
+  transition: transform 0.25s var(--ease), background-color 0.2s, color 0.2s;
 }
-.contact-links svg {
-  width: 1.1rem;
-  height: 1.1rem;
-  flex: none;
+.contact-icon-link svg {
+  width: 1.65rem;
+  height: 1.65rem;
 }
-.contact-links a:hover {
-  text-decoration: underline 2px;
-  text-underline-offset: 0.3em;
+@media (hover: hover) {
+  .contact-icon-link:hover {
+    transform: translateY(-3px) scale(1.06);
+    background: var(--on-flood);
+    color: var(--flood);
+  }
 }
 .contact-foot {
   padding-block: clamp(2.5rem, 6vw, 5rem) 1.75rem;
